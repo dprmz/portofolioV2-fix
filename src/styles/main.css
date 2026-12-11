@@ -1,0 +1,987 @@
+      /* =====================================================================
+         1. DESIGN TOKENS & DUAL-THEME CSS VARIABLES
+         ===================================================================== */
+      :root {
+        --bg-canvas: #F4F5F7;
+        --bg-surface: #FFFFFF;
+        --text-primary: #0E131B;
+        --text-secondary: #475569;
+        --text-muted: #64748B;
+        --border-hairline: rgba(15, 23, 42, 0.08);
+        --accent-primary: #1D4ED8;
+        --accent-soft: rgba(29, 78, 216, 0.08);
+
+        /* 100% Crystal-Clear Apple Water-Droplet Optics (Light Mode) */
+        --glass-bg: radial-gradient(120% 120% at 50% 50%, rgba(255, 255, 255, 0.0) 68%, rgba(255, 255, 255, 0.22) 92%, rgba(255, 255, 255, 0.45) 100%);
+        --glass-bg-hover: radial-gradient(120% 120% at 50% 50%, rgba(255, 255, 255, 0.03) 66%, rgba(255, 255, 255, 0.28) 92%, rgba(255, 255, 255, 0.54) 100%);
+        --glass-specular: rgba(255, 255, 255, 0.65);
+        --glass-box-shadow:
+          inset 0 2px 3px rgba(255, 255, 255, 0.92),
+          inset 0 -2px 4px rgba(0, 0, 0, 0.12),
+          inset 0 0 0 1px rgba(0, 0, 0, 0.06),
+          inset 0 4px 10px rgba(255, 255, 255, 0.35),
+          0 10px 24px -6px rgba(15, 23, 42, 0.14),
+          0 2px 6px rgba(15, 23, 42, 0.06);
+        --glass-box-shadow-hover:
+          inset 0 2px 3.5px rgba(255, 255, 255, 0.98),
+          inset 0 -2px 5px rgba(0, 0, 0, 0.14),
+          inset 0 0 0 1px rgba(0, 0, 0, 0.07),
+          inset 0 4px 12px rgba(255, 255, 255, 0.42),
+          0 14px 30px -6px rgba(15, 23, 42, 0.18),
+          0 4px 10px rgba(15, 23, 42, 0.08);
+
+        /* Architectural Grid & Color Refraction Accents (Light Mode) */
+        --grid-line: rgba(15, 23, 42, 0.055);
+        --orb-sky: rgba(37, 99, 235, 0.24);
+        --orb-pearl: rgba(16, 185, 129, 0.20);
+        --orb-indigo: rgba(217, 70, 239, 0.18);
+        --cta-glow: radial-gradient(
+          ellipse at center,
+          rgba(16, 185, 129, 0.30) 0%,
+          rgba(37, 99, 235, 0.28) 42%,
+          rgba(217, 70, 239, 0.18) 68%,
+          transparent 82%
+        );
+        --modal-scrim: rgba(244, 245, 247, 0.80);
+
+        /* Zero-Lag Lightweight Acrylic Card (.glass-card-lite - Light Mode) */
+        --card-lite-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.25));
+        --card-lite-bg-hover: linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.36));
+        --card-lite-border: rgba(0, 0, 0, 0.08);
+        --card-lite-shadow:
+          inset 1px 1.5px 1px rgba(255, 255, 255, 0.9),
+          0 8px 20px -6px rgba(15, 23, 42, 0.07);
+        --card-lite-shadow-hover:
+          inset 1px 1.5px 1.5px rgba(255, 255, 255, 0.98),
+          0 14px 28px -8px rgba(15, 23, 42, 0.11);
+      }
+
+      html.dark {
+        --bg-canvas: #0B0D10;
+        --bg-surface: #13161B;
+        --text-primary: #F3F5F8;
+        --text-secondary: #A1AAB8;
+        --text-muted: #768091;
+        --border-hairline: rgba(255, 255, 255, 0.08);
+        --accent-primary: #60A5FA;
+        --accent-soft: rgba(96, 165, 250, 0.12);
+
+        /* 100% Crystal-Clear Apple Water-Droplet Optics (Dark Mode) */
+        --glass-bg: radial-gradient(120% 120% at 50% 50%, rgba(255, 255, 255, 0.0) 68%, rgba(255, 255, 255, 0.05) 92%, rgba(255, 255, 255, 0.14) 100%);
+        --glass-bg-hover: radial-gradient(120% 120% at 50% 50%, rgba(255, 255, 255, 0.02) 66%, rgba(255, 255, 255, 0.08) 92%, rgba(255, 255, 255, 0.18) 100%);
+        --glass-specular: rgba(255, 255, 255, 0.26);
+        --glass-box-shadow:
+          inset 0 1.5px 3px rgba(255, 255, 255, 0.34),
+          inset 0 -2px 5px rgba(0, 0, 0, 0.75),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+          inset 0 4px 12px rgba(255, 255, 255, 0.04),
+          0 12px 28px -6px rgba(0, 0, 0, 0.80);
+        --glass-box-shadow-hover:
+          inset 0 1.5px 3.5px rgba(255, 255, 255, 0.42),
+          inset 0 -2px 6px rgba(0, 0, 0, 0.80),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.10),
+          inset 0 4px 14px rgba(255, 255, 255, 0.06),
+          0 16px 34px -6px rgba(0, 0, 0, 0.88);
+
+        /* Architectural Grid & Color Refraction Accents (Dark Mode) */
+        --grid-line: rgba(255, 255, 255, 0.04);
+        --orb-sky: rgba(59, 130, 246, 0.22);
+        --orb-pearl: rgba(16, 185, 129, 0.16);
+        --orb-indigo: rgba(217, 70, 239, 0.16);
+        --cta-glow: radial-gradient(
+          ellipse at center,
+          rgba(16, 185, 129, 0.28) 0%,
+          rgba(59, 130, 246, 0.28) 44%,
+          rgba(192, 38, 211, 0.20) 68%,
+          transparent 82%
+        );
+        --modal-scrim: rgba(8, 10, 14, 0.78);
+
+        /* Zero-Lag Lightweight Acrylic Card (.glass-card-lite - Dark Mode) */
+        --card-lite-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
+        --card-lite-bg-hover: linear-gradient(145deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.025));
+        --card-lite-border: rgba(255, 255, 255, 0.09);
+        --card-lite-shadow:
+          inset 1px 1px 1px rgba(255, 255, 255, 0.18),
+          0 10px 24px -6px rgba(0, 0, 0, 0.55);
+        --card-lite-shadow-hover:
+          inset 1px 1px 1.5px rgba(255, 255, 255, 0.26),
+          0 14px 30px -6px rgba(0, 0, 0, 0.68);
+      }
+
+      /* High-Legibility Modal Surface (92% translucent glass + crisp specular rim) */
+      .modal-backdrop-dark {
+        background: rgba(0, 0, 0, 0.65) !important;
+      }
+
+      .modal-glass-surface {
+        position: relative;
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 0.5px solid rgba(15, 23, 42, 0.10);
+        border-radius: 1.375rem;
+        box-shadow:
+          inset 0 1px 1px rgba(255, 255, 255, 0.95),
+          inset 0 -1px 1px rgba(255, 255, 255, 0.65),
+          0 24px 48px -12px rgba(15, 23, 42, 0.24);
+      }
+
+      html.dark .modal-glass-surface {
+        background: rgba(16, 19, 24, 0.92);
+        border: 0.5px solid rgba(255, 255, 255, 0.12);
+        box-shadow:
+          inset 0 1px 1px rgba(255, 255, 255, 0.18),
+          inset 0 -1px 1px rgba(255, 255, 255, 0.06),
+          0 24px 56px -12px rgba(0, 0, 0, 0.78);
+      }
+
+      /* =====================================================================
+         2. BASE TYPOGRAPHY & CANVAS RESET
+         ===================================================================== */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        background-color: var(--bg-canvas);
+        color: var(--text-primary);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background-color: var(--bg-canvas);
+        color: var(--text-primary);
+        overflow-x: hidden;
+        transition: background-color 280ms cubic-bezier(0.22, 1, 0.36, 1),
+          color 280ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      /* Dark mode optical compensation for crisp readability */
+      html.dark body {
+        letter-spacing: 0.005em;
+      }
+
+      .tabular-nums {
+        font-variant-numeric: tabular-nums;
+      }
+
+      .text-balance {
+        text-wrap: balance;
+      }
+
+      /* =====================================================================
+         3. 100% CRYSTAL-CLEAR APPLE iOS 26 LIQUID GLASS (THICK ACRYLIC LENS)
+         ===================================================================== */
+      .liquid-glass {
+        position: relative;
+        background: var(--glass-bg);
+        backdrop-filter: blur(0px) saturate(195%) contrast(114%) brightness(105%);
+        -webkit-backdrop-filter: blur(0px) saturate(195%) contrast(114%) brightness(105%);
+        border: none !important;
+        outline: none !important;
+        border-radius: 1.375rem;
+        will-change: transform;
+        box-shadow: var(--glass-box-shadow);
+        transition:
+          transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+          background 200ms cubic-bezier(0.22, 1, 0.36, 1),
+          box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .liquid-glass-pill {
+        position: relative;
+        background: var(--glass-bg);
+        backdrop-filter: blur(0px) saturate(195%) contrast(114%) brightness(105%);
+        -webkit-backdrop-filter: blur(0px) saturate(195%) contrast(114%) brightness(105%);
+        border: none !important;
+        outline: none !important;
+        border-radius: 9999px;
+        will-change: transform;
+        box-shadow: var(--glass-box-shadow);
+        transition:
+          transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+          background 200ms cubic-bezier(0.22, 1, 0.36, 1),
+          box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      /* Crisp Overhead Lens Specular Glint */
+      .liquid-glass-pill::after {
+        content: '';
+        position: absolute;
+        inset: 1px 14% auto 14%;
+        height: 36%;
+        border-radius: 9999px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0) 100%);
+        pointer-events: none;
+      }
+
+      html.dark .liquid-glass-pill::after {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 100%);
+      }
+
+      .liquid-glass:focus-visible,
+      .liquid-glass-pill:focus-visible {
+        box-shadow: 0 0 0 2px var(--accent-primary), var(--glass-box-shadow);
+      }
+
+      /* Tactile acrylic droplet hover & press on Navbar/Buttons */
+      a.liquid-glass-pill:hover,
+      button.liquid-glass-pill:hover,
+      .liquid-glass-interactive:hover {
+        background: var(--glass-bg-hover);
+        transform: translateY(-1.5px) scale(1.02);
+        box-shadow: var(--glass-box-shadow-hover);
+      }
+
+      a.liquid-glass-pill:active,
+      button.liquid-glass-pill:active,
+      .liquid-glass-interactive:active {
+        transform: translateY(0) scale(0.98);
+        transition-duration: 120ms;
+      }
+
+      /* =====================================================================
+         3B. ZERO-LAG LIGHTWEIGHT CONTENT CARD (.glass-card-lite)
+         No backdrop-filter or SVG filters — locked at 60fps on mobile scroll.
+         ===================================================================== */
+      .glass-card-lite {
+        position: relative;
+        contain: paint;
+        will-change: transform;
+        background: var(--card-lite-bg);
+        border: 0.5px solid var(--card-lite-border);
+        border-radius: 1.25rem;
+        box-shadow: var(--card-lite-shadow);
+        transition:
+          transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+          box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .glass-card-lite-interactive:hover {
+        background: var(--card-lite-bg-hover);
+        transform: translateY(-2px);
+        box-shadow: var(--card-lite-shadow-hover);
+      }
+
+      .glass-card-lite-interactive:active {
+        transform: translateY(0) scale(0.99);
+        transition-duration: 100ms;
+      }
+
+      /* =====================================================================
+         3C. ADAPTIVE OPTICAL SPOTLIGHT & SPECULAR GLASS GLOW (GPU-ONLY)
+         Applied to 02. Projects, 03. Journey, 04. Certificates, and 05. Gallery glass cards.
+         ===================================================================== */
+      #projects .glass-card-lite,
+      #journey .glass-card-lite,
+      #certificates .glass-card-lite,
+      #gallery .glass-card-lite {
+        --spot-x: 50%;
+        --spot-y: 50%;
+        --spot-opacity: 0;
+        position: relative;
+        overflow: hidden;
+      }
+
+      #projects .glass-card-lite::before,
+      #journey .glass-card-lite::before,
+      #certificates .glass-card-lite::before,
+      #gallery .glass-card-lite::before {
+        content: '';
+        pointer-events: none;
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        z-index: 1;
+        opacity: var(--spot-opacity, 0);
+        background: radial-gradient(
+          280px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+          rgba(255, 255, 255, 0.55),
+          rgba(59, 130, 246, 0.08) 45%,
+          transparent 80%
+        );
+        transition: opacity 0.35s ease;
+      }
+
+      html.dark #projects .glass-card-lite::before,
+      html.dark #journey .glass-card-lite::before,
+      html.dark #certificates .glass-card-lite::before,
+      html.dark #gallery .glass-card-lite::before {
+        background: radial-gradient(
+          280px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+          rgba(255, 255, 255, 0.14),
+          rgba(56, 189, 248, 0.06) 45%,
+          transparent 80%
+        );
+      }
+
+      #projects .glass-card-lite > *,
+      #journey .glass-card-lite > *,
+      #certificates .glass-card-lite > *,
+      #gallery .glass-card-lite > * {
+        position: relative;
+        z-index: 2;
+      }
+
+      .filter-pill[aria-pressed='true'] {
+        background: var(--accent-soft);
+        color: var(--accent-primary) !important;
+      }
+
+      /* 02. Projects Circular Filter Backdrop Blur & Popover */
+      .projects-filter-backdrop {
+        opacity: 0;
+        pointer-events: none;
+        visibility: hidden;
+        transition:
+          opacity 300ms cubic-bezier(0.22, 1, 0.36, 1),
+          visibility 0s linear 300ms;
+      }
+
+      .projects-filter-backdrop[data-open='true'] {
+        opacity: 1;
+        pointer-events: auto;
+        visibility: visible;
+        transition:
+          opacity 300ms cubic-bezier(0.22, 1, 0.36, 1),
+          visibility 0s;
+      }
+
+      .projects-filter-popover {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.96);
+        pointer-events: none;
+        visibility: hidden;
+        transition:
+          opacity 220ms cubic-bezier(0.16, 1, 0.3, 1),
+          transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+          visibility 0s linear 220ms;
+      }
+
+      .projects-filter-popover[data-open='true'] {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        pointer-events: auto;
+        visibility: visible;
+        transition:
+          opacity 240ms cubic-bezier(0.16, 1, 0.3, 1),
+          transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+          visibility 0s linear 0s;
+      }
+
+      .project-filter-option {
+        color: var(--text-secondary);
+        transition:
+          background-color 160ms ease,
+          color 160ms ease;
+      }
+
+      .project-filter-option:hover {
+        color: var(--text-primary);
+        background: var(--accent-soft);
+      }
+
+      .project-filter-option[data-active='true'] {
+        color: var(--accent-primary);
+        background: var(--accent-soft);
+        font-weight: 600;
+      }
+
+      .project-reveal.is-filtering-out {
+        opacity: 0 !important;
+        transform: translateY(10px) scale(0.985) !important;
+        transition-duration: 150ms !important;
+        transition-delay: 0ms !important;
+      }
+
+      .project-reveal.is-filtering-in {
+        opacity: 0 !important;
+        transform: translateY(16px) scale(0.975) !important;
+      }
+
+      .project-reveal.is-filter-anim {
+        transition-duration: 520ms;
+      }
+
+      /* Smooth Bilingual Language Switch Opacity Fade (60fps GPU-only) */
+      .lang-transition-surface {
+        transition: opacity 150ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      html.lang-switching .lang-transition-surface {
+        opacity: 0 !important;
+      }
+
+      /* Accessible keyboard focus ring */
+      :focus-visible {
+        outline: 2px solid var(--accent-primary);
+        outline-offset: 2px;
+      }
+
+      /* =====================================================================
+         4. ARCHITECTURAL GRID & AMBIENT LIGHT ORBS (CLEAR REFRACTION FIELD)
+         ===================================================================== */
+      .ambient-canvas {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        overflow: hidden;
+        background-image:
+          linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+          linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+        background-size: 48px 48px;
+      }
+
+      .cta-refraction-halo {
+        position: absolute;
+        inset: -14px -22px;
+        border-radius: 9999px;
+        background: var(--cta-glow);
+        filter: blur(18px);
+        pointer-events: none;
+        z-index: 0;
+        transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1),
+          transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .cta-refraction-wrap:hover .cta-refraction-halo {
+        transform: scale(1.06);
+      }
+
+      @keyframes orbDriftA {
+        0%, 100% {
+          transform: translate3d(0, 0, 0) scale(1);
+        }
+        50% {
+          transform: translate3d(28px, 16px, 0) scale(1.05);
+        }
+      }
+
+      @keyframes orbDriftB {
+        0%, 100% {
+          transform: translate3d(0, 0, 0) scale(1);
+        }
+        50% {
+          transform: translate3d(-24px, 20px, 0) scale(0.96);
+        }
+      }
+
+      .ambient-orb {
+        position: absolute;
+        border-radius: 9999px;
+        filter: blur(56px);
+        will-change: transform;
+        opacity: 0.95;
+      }
+
+      /* Positioned behind navbar left/center & hero headline/CTA */
+      .ambient-orb-1 {
+        top: -8%;
+        left: 8%;
+        width: 34vw;
+        height: 34vw;
+        min-width: 280px;
+        min-height: 280px;
+        max-width: 520px;
+        max-height: 520px;
+        background: radial-gradient(circle at center, var(--orb-sky) 0%, transparent 72%);
+        animation: orbDriftA 22s ease-in-out infinite;
+      }
+
+      /* Positioned behind navbar center/right & portrait crown */
+      .ambient-orb-2 {
+        top: -4%;
+        right: 14%;
+        width: 32vw;
+        height: 32vw;
+        min-width: 260px;
+        min-height: 260px;
+        max-width: 480px;
+        max-height: 480px;
+        background: radial-gradient(circle at center, var(--orb-pearl) 0%, transparent 72%);
+        animation: orbDriftB 26s ease-in-out infinite;
+      }
+
+      /* Positioned behind hero CTA & lower refraction zone */
+      .ambient-orb-3 {
+        top: 42%;
+        left: 4%;
+        width: 30vw;
+        height: 30vw;
+        min-width: 240px;
+        min-height: 240px;
+        max-width: 460px;
+        max-height: 460px;
+        background: radial-gradient(circle at center, var(--orb-indigo) 0%, transparent 72%);
+        animation: orbDriftA 28s ease-in-out infinite reverse;
+      }
+
+      /* =====================================================================
+         5. EDITORIAL PORTRAIT SEAMLESS BOTTOM BLEND & AMBIENT BACKLIGHT
+         ===================================================================== */
+      .portrait-frame {
+        position: relative;
+      }
+
+      .portrait-ambient-glow {
+        background: radial-gradient(
+          circle at 50% 44%,
+          rgba(59, 130, 246, 0.22) 0%,
+          rgba(255, 255, 255, 0.70) 48%,
+          transparent 75%
+        );
+      }
+
+      html.dark .portrait-ambient-glow {
+        background: radial-gradient(
+          circle at 50% 44%,
+          rgba(96, 165, 250, 0.24) 0%,
+          rgba(148, 163, 184, 0.14) 50%,
+          transparent 76%
+        );
+      }
+
+      .portrait-blend-mask {
+        -webkit-mask-image: linear-gradient(to bottom, black 68%, transparent 100%);
+        mask-image: linear-gradient(to bottom, black 68%, transparent 100%);
+      }
+
+      /* =====================================================================
+         6. NAV LINKS, MOBILE DRAWER & MODAL TRANSITIONS
+         ===================================================================== */
+      .nav-link-item {
+        color: var(--text-secondary);
+        transition: color 180ms ease, background-color 180ms ease;
+      }
+
+      .nav-link-item:hover,
+      .nav-link-item[data-active='true'] {
+        color: var(--text-primary);
+      }
+
+      .nav-link-item[data-active='true'] {
+        background: var(--glass-bg-hover);
+        box-shadow: inset 0 1px 0 var(--glass-specular);
+      }
+
+      /* Full-Screen Backdrop Blur & Dim Overlay (Inactive/hidden when closed for 60fps scroll) */
+      .mobile-backdrop {
+        opacity: 0;
+        pointer-events: none;
+        visibility: hidden;
+        background: rgba(244, 245, 247, 0.55);
+        transition:
+          opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
+          visibility 0s linear 240ms;
+      }
+
+      html.dark .mobile-backdrop {
+        background: rgba(8, 10, 14, 0.65);
+      }
+
+      .mobile-backdrop[data-open='true'] {
+        opacity: 1;
+        pointer-events: auto;
+        visibility: visible;
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        transition:
+          opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
+          visibility 0s;
+      }
+
+      .mobile-drawer {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.98);
+        pointer-events: none;
+        visibility: hidden;
+        transition:
+          opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+          transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+          visibility 0s linear 260ms;
+      }
+
+      .mobile-drawer[data-open='true'] {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        pointer-events: auto;
+        visibility: visible;
+        transition:
+          opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+          transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+          visibility 0s;
+      }
+
+      .cms-backdrop {
+        opacity: 0;
+        pointer-events: none;
+        visibility: hidden;
+        background: var(--modal-scrim);
+        transition:
+          opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+          visibility 0s linear 220ms;
+      }
+
+      .cms-backdrop[data-open='true'] {
+        opacity: 1;
+        pointer-events: auto;
+        visibility: visible;
+        transition:
+          opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+          visibility 0s;
+      }
+
+      .cms-dialog {
+        opacity: 0;
+        transform: scale(0.95);
+        transition:
+          opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
+          transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .cms-backdrop[data-open='true'] .cms-dialog {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      .cert-modal-backdrop {
+        background: rgba(15, 23, 42, 0.35);
+      }
+
+      html.dark .cert-modal-backdrop {
+        background: rgba(0, 0, 0, 0.55);
+      }
+
+      .cert-modal-backdrop[data-open='true'] {
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+      }
+
+      .certificate-modal-surface {
+        background: rgba(255, 255, 255, 0.90);
+        backdrop-filter: blur(16px) saturate(170%);
+        -webkit-backdrop-filter: blur(16px) saturate(170%);
+      }
+
+      html.dark .certificate-modal-surface {
+        background: rgba(16, 19, 24, 0.88);
+      }
+
+      section[data-anchor-section] {
+        scroll-margin-top: 110px;
+      }
+
+      /* =====================================================================
+         7. ALTERNATING WINDING ROADMAP (03. JOURNEY)
+         ===================================================================== */
+      .journey-winding-track {
+        position: relative;
+      }
+
+      /* Mobile (< 768px): Left-aligned subtle curved spine connecting 01-04 badges */
+      @media (max-width: 767px) {
+        .journey-winding-track::before {
+          content: '';
+          position: absolute;
+          left: 17px;
+          top: 1.5rem;
+          bottom: 1.5rem;
+          width: 2px;
+          border-radius: 9999px;
+          background: linear-gradient(
+            to bottom,
+            var(--accent-primary),
+            var(--border-hairline) 50%,
+            var(--accent-primary)
+          );
+          opacity: 0.45;
+        }
+      }
+
+      .journey-step {
+        position: relative;
+      }
+
+      .journey-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.25rem;
+        height: 2.25rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        background: var(--bg-canvas);
+        color: var(--text-muted);
+        border: 1.5px solid var(--border-hairline);
+        z-index: 20;
+        transition:
+          opacity 720ms cubic-bezier(0.16, 1, 0.3, 1),
+          transform 720ms cubic-bezier(0.16, 1, 0.3, 1),
+          background-color 550ms cubic-bezier(0.16, 1, 0.3, 1),
+          border-color 550ms cubic-bezier(0.16, 1, 0.3, 1),
+          color 550ms cubic-bezier(0.16, 1, 0.3, 1),
+          box-shadow 720ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      html.reveal-ready .journey-step .journey-badge {
+        opacity: 0;
+        transform: scale(0.7);
+      }
+
+      html.reveal-ready .journey-step.is-visible .journey-badge,
+      .journey-step.is-visible .journey-badge {
+        opacity: 1;
+        transform: scale(1);
+        background: var(--bg-surface);
+        color: var(--accent-primary);
+        border-color: var(--accent-primary);
+        box-shadow: 0 0 0 5px var(--accent-soft), 0 6px 18px -4px rgba(29, 78, 216, 0.28);
+      }
+
+      html.reveal-ready .journey-step .journey-card-reveal {
+        opacity: 0;
+        transform: translateX(-22px);
+      }
+
+      html.reveal-ready .journey-step[data-side='right'] .journey-card-reveal {
+        transform: translateX(22px);
+      }
+
+      .journey-step .journey-card-reveal {
+        transition:
+          opacity 950ms cubic-bezier(0.16, 1, 0.3, 1),
+          transform 950ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      html.reveal-ready .journey-step.is-visible .journey-card-reveal,
+      html.reveal-ready .journey-step[data-side='right'].is-visible .journey-card-reveal {
+        opacity: 1;
+        transform: translateX(0);
+      }
+
+      .journey-svg-layer {
+        opacity: 0;
+        transition: opacity 1050ms cubic-bezier(0.16, 1, 0.3, 1) 120ms;
+      }
+
+      .journey-winding-track.is-visible .journey-svg-layer,
+      html:not(.reveal-ready) .journey-svg-layer {
+        opacity: 1;
+      }
+
+      /* =====================================================================
+         8. LUXURY EDITORIAL ENTRANCE CHOREOGRAPHY (60FPS TRANSFORM & OPACITY)
+         ===================================================================== */
+      /* 01. Portfolio (Hero) — Graceful Editorial Cascade */
+      html.reveal-ready .hero-stagger {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+
+      .hero-stagger {
+        transition:
+          opacity 950ms cubic-bezier(0.16, 1, 0.3, 1),
+          transform 950ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      html.reveal-ready.page-loaded .hero-stagger,
+      html.nav-settled header .hero-stagger {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      html.reveal-ready .hero-portrait-reveal {
+        opacity: 0;
+        transform: scale(0.96);
+      }
+
+      .hero-portrait-reveal {
+        transition:
+          opacity 1100ms cubic-bezier(0.16, 1, 0.3, 1),
+          transform 1100ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      html.reveal-ready.page-loaded .hero-portrait-reveal {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      html.reveal-ready .hero-metric-reveal {
+        opacity: 0;
+        transform: translateX(16px);
+      }
+
+      .hero-metric-reveal {
+        transition:
+          opacity 900ms cubic-bezier(0.16, 1, 0.3, 1),
+          transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      html.reveal-ready.page-loaded .hero-metric-reveal {
+        opacity: 1;
+        transform: translateX(0);
+      }
+
+      /* Shared Section Headings & Editorial Blocks */
+      html.reveal-ready .scroll-reveal {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+
+      .scroll-reveal {
+        transition:
+          opacity 900ms cubic-bezier(0.16, 1, 0.3, 1),
+          transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      html.reveal-ready .scroll-reveal.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* 02. Projects — Tactile Glass Elevation */
+      html.reveal-ready .project-reveal {
+        opacity: 0;
+        transform: translateY(24px) scale(0.975);
+      }
+
+      .project-reveal {
+        transition:
+          opacity 950ms cubic-bezier(0.16, 1, 0.3, 1),
+          transform 950ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      html.reveal-ready .is-visible .project-reveal {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+
+      /* 03. Journey Core Capabilities — Serene Elevation */
+      html.reveal-ready .capability-reveal {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+
+      .capability-reveal {
+        transition:
+          opacity 900ms cubic-bezier(0.16, 1, 0.3, 1),
+          transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      html.reveal-ready .is-visible .capability-reveal {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* 04. Certificates — Tactile Credential Lift */
+      html.reveal-ready .certificate-reveal {
+        opacity: 0;
+        transform: translateY(22px) scale(0.98);
+      }
+
+      .certificate-reveal {
+        transition:
+          opacity 920ms cubic-bezier(0.16, 1, 0.3, 1),
+          transform 920ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      html.reveal-ready .is-visible .certificate-reveal {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+
+      /* 05. Gallery — Silent Lens Aperture Reveal */
+      html.reveal-ready .gallery-reveal {
+        opacity: 0;
+        transform: scale(0.93) translateY(12px);
+      }
+
+      .gallery-reveal {
+        transition:
+          opacity 900ms cubic-bezier(0.16, 1, 0.3, 1),
+          transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      html.reveal-ready .is-visible .gallery-reveal {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+
+      /* 06. Contact — Serene Lift & Sequential Pill Settle */
+      html.reveal-ready .contact-reveal {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      .contact-reveal {
+        transition:
+          opacity 950ms cubic-bezier(0.16, 1, 0.3, 1),
+          transform 950ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      html.reveal-ready .contact-reveal.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      html.reveal-ready .contact-pill-reveal {
+        opacity: 0;
+        transform: translateY(14px) scale(0.97);
+      }
+
+      .contact-pill-reveal {
+        transition:
+          opacity 850ms cubic-bezier(0.16, 1, 0.3, 1),
+          transform 850ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      html.reveal-ready .contact-reveal.is-visible .contact-pill-reveal {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+
+      /* Respect user motion preferences */
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        html.reveal-ready .hero-stagger,
+        html.reveal-ready .hero-portrait-reveal,
+        html.reveal-ready .hero-metric-reveal,
+        html.reveal-ready .scroll-reveal,
+        html.reveal-ready .project-reveal,
+        html.reveal-ready .capability-reveal,
+        html.reveal-ready .certificate-reveal,
+        html.reveal-ready .gallery-reveal,
+        html.reveal-ready .contact-reveal,
+        html.reveal-ready .contact-pill-reveal,
+        html.reveal-ready .journey-step .journey-card-reveal,
+        html.reveal-ready .journey-step .journey-badge,
+        .journey-svg-layer {
+          opacity: 1 !important;
+          transform: none !important;
+        }
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
+        #projects .glass-card-lite::before,
+        #journey .glass-card-lite::before,
+        #certificates .glass-card-lite::before,
+        #gallery .glass-card-lite::before {
+          opacity: 0 !important;
+        }
+      }
