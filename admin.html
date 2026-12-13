@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Studio Admin — Me.marsx .STUDIO</title>
+    <meta name="robots" content="noindex, nofollow" />
+
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            },
+          },
+        },
+      };
+    </script>
+
+    <!-- Sync Theme Before First Paint -->
+    <script>
+      (function () {
+        try {
+          var savedTheme = localStorage.getItem('memarsx_theme');
+          if (savedTheme === 'dark') {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="stylesheet" href="/src/styles/main.css" />
+  </head>
+  <body class="min-h-screen selection:bg-blue-600/15 selection:text-blue-700 dark:selection:bg-blue-400/20 dark:selection:text-blue-300">
+    <!-- Ambient Canvas -->
+    <div class="ambient-canvas" aria-hidden="true">
+      <div class="ambient-orb ambient-orb-1"></div>
+      <div class="ambient-orb ambient-orb-2"></div>
+      <div class="ambient-orb ambient-orb-3"></div>
+    </div>
+
+    <!-- Auth Guard Loading Overlay -->
+    <div
+      id="admin-auth-loader"
+      class="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 backdrop-blur-md bg-white/85 dark:bg-slate-950/90 transition-opacity duration-300"
+    >
+      <div class="text-sm font-bold tracking-[0.14em] uppercase" style="color: var(--accent-primary);">
+        ✦ ME.MARSX .STUDIO
+      </div>
+      <p class="text-xs font-medium" style="color: var(--text-secondary);">Verifying admin session...</p>
+    </div>
+
+    <!-- Top Floating Liquid Glass Navbar -->
+    <header class="sticky top-3 sm:top-4 z-30 px-4 sm:px-6 lg:px-8 pt-3 sm:pt-4">
+      <div class="max-w-5xl mx-auto liquid-glass-pill px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="text-sm leading-none" style="color: var(--accent-primary);">✦</span>
+          <span class="text-sm font-bold tracking-tight truncate" style="color: var(--text-primary);">Me.marsx</span>
+          <span
+            class="text-[10px] font-bold tracking-[0.14em] uppercase pl-2 border-l whitespace-nowrap"
+            style="color: var(--text-muted); border-color: var(--border-hairline);"
+          >.STUDIO</span>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <a
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="liquid-glass-pill inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold whitespace-nowrap"
+            style="color: var(--text-primary);"
+          >
+            <span>Live Site</span>
+            <span aria-hidden="true" style="color: var(--accent-primary);">↗</span>
+          </a>
+
+          <!-- Theme Toggle -->
+          <button
+            type="button"
+            id="theme-toggle-btn"
+            class="liquid-glass-pill inline-flex items-center justify-center w-9 h-9 cursor-pointer"
+            aria-label="Toggle Light / Dark theme"
+          >
+            <svg id="icon-sun" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2m-7.07-15.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg id="icon-moon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+          </button>
+
+          <!-- Logout Button -->
+          <button
+            type="button"
+            id="admin-logout-btn"
+            class="liquid-glass-pill inline-flex items-center px-3.5 py-2 text-xs font-semibold cursor-pointer"
+            style="color: #ef4444;"
+          >
+            Logout
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Unified Clean Studio Card -->
+    <main class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div
+        class="rounded-3xl border overflow-hidden grid grid-cols-1 lg:grid-cols-12 bg-white/95 dark:bg-slate-900/85 backdrop-blur-xl shadow-[0_20px_50px_-20px_rgba(15,23,42,0.12)] dark:shadow-[0_20px_50px_-20px_rgba(0,0,0,0.5)]"
+        style="border-color: var(--border-hairline);"
+      >
+        <!-- Integrated Sidebar Navigation -->
+        <aside
+          class="lg:col-span-3 p-4 sm:p-5 border-b lg:border-b-0 lg:border-r bg-slate-50/70 dark:bg-white/[0.02]"
+          style="border-color: var(--border-hairline);"
+        >
+          <p class="px-3 pb-2 text-[10px] font-bold tracking-[0.14em] uppercase" style="color: var(--text-muted);">
+            Sections
+          </p>
+
+          <nav id="admin-module-nav" class="flex flex-row lg:flex-col gap-1 overflow-x-auto pb-1 lg:pb-0">
+            <button
+              type="button"
+              data-tab="hero"
+              class="admin-nav-tab flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer transition-all text-left"
+              style="background: var(--accent-soft); color: var(--accent-primary);"
+            >
+              <span>01. Hero &amp; Bio</span>
+            </button>
+
+            <button
+              type="button"
+              data-tab="projects"
+              class="admin-nav-tab flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-medium whitespace-nowrap cursor-pointer transition-all text-left"
+              style="color: var(--text-secondary);"
+            >
+              <span>02. Projects</span>
+            </button>
+
+            <button
+              type="button"
+              data-tab="journey"
+              class="admin-nav-tab flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-medium whitespace-nowrap cursor-pointer transition-all text-left"
+              style="color: var(--text-secondary);"
+            >
+              <span>03. Journey</span>
+            </button>
+
+            <button
+  type="button"
+  data-tab="certificates"
+  class="admin-nav-tab flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-medium whitespace-nowrap cursor-pointer transition-all text-left"
+  style="color: var(--text-secondary);"
+>
+  <span>04. Certificates</span>
+</button>
+
+            <button
+  type="button"
+  data-tab="gallery"
+  class="admin-nav-tab flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-medium whitespace-nowrap cursor-pointer transition-all text-left"
+  style="color: var(--text-secondary);"
+>
+  <span>05. Gallery</span>
+</button>
+
+<button
+  type="button"
+  data-tab="contact"
+  class="admin-nav-tab flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-medium whitespace-nowrap cursor-pointer transition-all text-left"
+  style="color: var(--text-secondary);"
+>
+  <span>06. Contact</span>
+</button>
+
+          </nav>
+        </aside>
+
+        <!-- Dynamic Editor Workspace (Dirender oleh masing-masing file di src/scripts/admin/) -->
+        <div id="admin-workspace" class="lg:col-span-9 p-6 sm:p-8 lg:p-10"></div>
+      </div>
+    </main>
+
+    <script type="module" src="/src/scripts/adminDashboard.js"></script>
+  </body>
+</html>

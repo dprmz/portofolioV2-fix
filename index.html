@@ -24,41 +24,9 @@
       rel="stylesheet"
     />
 
-    <!-- Tailwind CSS via CDN -->
+    <!-- Tailwind CSS via CDN & Early Boot Config -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = {
-        darkMode: 'class',
-        theme: {
-          extend: {
-            fontFamily: {
-              sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
-            },
-          },
-        },
-      };
-    </script>
-
-    <!-- Prevent theme/language flash and arm entrance animations before first paint -->
-    <script>
-      (function () {
-        document.documentElement.classList.add('reveal-ready');
-        try {
-          var savedTheme = localStorage.getItem('memarsx_theme');
-          if (savedTheme === 'dark') {
-            document.documentElement.classList.add('dark');
-          } else {
-            document.documentElement.classList.remove('dark');
-          }
-          var savedLang = localStorage.getItem('memarsx_lang');
-          if (savedLang === 'id' || savedLang === 'en') {
-            document.documentElement.lang = savedLang;
-          }
-        } catch (e) {
-          /* Ignore storage access errors in restricted contexts */
-        }
-      })();
-    </script>
+    <script src="/src/scripts/boot.js"></script>
     <link rel="stylesheet" href="/src/styles/main.css" />
   </head>
   <body class="selection:bg-blue-600/15 selection:text-blue-700 dark:selection:bg-blue-400/20 dark:selection:text-blue-300">
@@ -110,13 +78,10 @@
           id="desktop-nav"
           aria-label="Primary navigation"
           class="lang-transition-surface pointer-events-auto hidden md:flex items-center gap-0.5 lg:gap-1 p-1.5 liquid-glass-pill"
-        >
-          <!-- Hydrated from SITE_DATA[lang].navigation -->
-        </nav>
+        ></nav>
 
         <!-- Right Zone: Language Switcher + Theme Toggle + Mobile Hamburger -->
         <div class="pointer-events-auto flex items-center gap-2 shrink-0">
-          <!-- Compact Bilingual Language Switcher (EN / ID) -->
           <button
             type="button"
             id="lang-toggle-btn"
@@ -145,7 +110,6 @@
             >EN</span>
           </button>
 
-          <!-- Light / Dark Theme Toggle -->
           <button
             type="button"
             id="theme-toggle-btn"
@@ -154,7 +118,6 @@
             aria-pressed="false"
             title="Toggle Light / Dark theme"
           >
-            <!-- Sun Icon (shown in Dark Mode) -->
             <svg
               id="icon-sun"
               class="hidden w-[18px] h-[18px]"
@@ -176,7 +139,6 @@
               <path d="m6.34 17.66-1.41 1.41"></path>
               <path d="m19.07 4.93-1.41 1.41"></path>
             </svg>
-            <!-- Moon Icon (shown in Light Mode) -->
             <svg
               id="icon-moon"
               class="w-[18px] h-[18px]"
@@ -192,7 +154,6 @@
             </svg>
           </button>
 
-          <!-- Mobile Hamburger Menu Button -->
           <button
             type="button"
             id="mobile-menu-btn"
@@ -234,16 +195,14 @@
         </div>
       </div>
 
-      <!-- Mobile Dropdown Drawer (Soft Liquid Glass) -->
+      <!-- Mobile Dropdown Drawer -->
       <div
         id="mobile-nav-drawer"
         data-open="false"
         aria-hidden="true"
         class="md:hidden mobile-drawer relative z-50 max-w-7xl mx-auto mt-2.5 liquid-glass p-3"
       >
-        <nav id="mobile-nav-links" aria-label="Mobile navigation" class="flex flex-col gap-1">
-          <!-- Hydrated from SITE_DATA.navigation -->
-        </nav>
+        <nav id="mobile-nav-links" aria-label="Mobile navigation" class="flex flex-col gap-1"></nav>
       </div>
     </header>
 
@@ -251,7 +210,7 @@
          MAIN CONTENT
          =================================================================== -->
     <main id="top" class="relative lang-transition-surface">
-      <!-- HERO SECTION: 3-Column Editorial Layout (768px+ md) / Stacked (Mobile) -->
+      <!-- 01. HERO SECTION -->
       <section
         id="portfolio"
         data-anchor-section="portfolio"
@@ -259,9 +218,7 @@
         class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 md:pt-28 lg:pt-32 pb-16 md:pb-20 min-h-[100svh] flex items-center"
       >
         <div class="w-full grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-6 lg:gap-8 items-center">
-          <!-- LEFT COLUMN: Intro & CTA -->
           <div class="md:col-span-5 flex flex-col items-start text-left order-1">
-            <!-- Liquid Glass Identity Badge -->
             <div
               id="hero-badge"
               class="hero-stagger liquid-glass-pill inline-flex items-center px-3.5 py-1.5 text-[10px] lg:text-[11px] font-semibold tracking-[0.12em] uppercase mb-5 lg:mb-6 whitespace-nowrap max-w-full truncate"
@@ -270,7 +227,6 @@
               ADI PRIMA RAHARJA • WEB DEV &amp; UI/UX
             </div>
 
-            <!-- Bold Editorial Headline -->
             <h1
               id="hero-headline"
               class="hero-stagger text-balance font-extrabold tracking-[-0.03em] leading-[1.06] mb-5"
@@ -279,7 +235,6 @@
               Interfaces for the in-between.
             </h1>
 
-            <!-- Concise Bio -->
             <p
               id="hero-bio"
               class="hero-stagger text-[14.5px] lg:text-base leading-[1.68] max-w-[46ch] mb-7 lg:mb-8"
@@ -289,7 +244,6 @@
               engineering, functional systems, and tactile product interfaces.
             </p>
 
-            <!-- Primary CTA Button with Soft Colorful Refraction Glow Behind Clear Glass -->
             <div class="hero-stagger cta-refraction-wrap relative inline-flex items-center" style="transition-delay: 520ms;">
               <span class="cta-refraction-halo" aria-hidden="true"></span>
               <a
@@ -317,16 +271,13 @@
             </div>
           </div>
 
-          <!-- CENTER COLUMN: Portrait Anchor -->
           <div class="hero-portrait-reveal md:col-span-4 flex justify-center order-2" style="transition-delay: 240ms;">
             <figure class="portrait-frame w-full max-w-[330px] sm:max-w-[360px] md:max-w-full aspect-[3/4]">
-              <!-- Subtle Ambient Radial Glow Separating Dark Suit From Canvas -->
               <div
                 aria-hidden="true"
                 class="portrait-ambient-glow pointer-events-none absolute inset-x-4 top-6 bottom-8 rounded-full blur-2xl opacity-70 dark:opacity-55 z-0"
               ></div>
 
-              <!-- Fallback Editorial Monogram Surface (Zero-Broken-Image Policy) -->
               <div
                 id="hero-portrait-fallback"
                 class="hidden absolute inset-0 z-10 flex flex-col items-center justify-center rounded-t-[1.75rem]"
@@ -350,28 +301,22 @@
             </figure>
           </div>
 
-          <!-- RIGHT COLUMN: Editorial Metrics -->
           <aside
             aria-label="Studio metrics"
             id="hero-metrics"
             class="md:col-span-3 order-3 grid grid-cols-3 gap-4 pt-6 border-t md:border-t-0 md:pt-0 md:flex md:flex-col md:items-end md:text-right md:gap-7 lg:gap-9"
             style="border-color: var(--border-hairline);"
-          >
-            <!-- Hydrated from SITE_DATA.hero.metrics -->
-          </aside>
+          ></aside>
         </div>
       </section>
 
-      <!-- ===================================================================
-           02. PROJECTS (CLEAN 2x2 MINIMALIST CARD GRID)
-           =================================================================== -->
+      <!-- 02. PROJECTS -->
       <section
         id="projects"
         data-anchor-section="projects"
         class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 border-t"
         style="border-color: var(--border-hairline);"
       >
-        <!-- Minimalist Section Heading + Circular Liquid Glass Category Filter -->
         <div class="relative flex items-center justify-between gap-4 mb-10 sm:mb-12">
           <div class="scroll-reveal flex items-baseline gap-3">
             <span class="text-xs font-semibold tabular-nums" style="color: var(--accent-primary);">02.</span>
@@ -380,7 +325,6 @@
             </h2>
           </div>
 
-          <!-- Circular Icon-Only Filter Trigger & Floating Popover -->
           <div id="projects-filter-wrap" class="relative z-20 shrink-0">
             <span class="scroll-reveal inline-flex">
               <button
@@ -393,7 +337,6 @@
                 aria-expanded="false"
                 aria-controls="projects-filter-popover"
               >
-                <!-- Crisp Minimalist Sliders / Filter Icon -->
                 <svg
                   class="w-[18px] h-[18px]"
                   viewBox="0 0 24 24"
@@ -408,7 +351,6 @@
                   <line x1="7" x2="17" y1="12" y2="12"></line>
                   <line x1="10" x2="14" y1="17" y2="17"></line>
                 </svg>
-                <!-- Active Filter Indicator Dot -->
                 <span
                   id="projects-filter-dot"
                   aria-hidden="true"
@@ -418,7 +360,6 @@
               </button>
             </span>
 
-            <!-- Floating Liquid Glass Category Popover Menu -->
             <div
               id="projects-filter-popover"
               data-open="false"
@@ -430,26 +371,19 @@
                 role="menu"
                 aria-label="Project categories"
                 class="liquid-glass min-w-[180px] rounded-2xl p-2 flex flex-col gap-1"
-              >
-                <!-- Dynamically populated from SITE_DATA.projects -->
-              </div>
+              ></div>
             </div>
           </div>
         </div>
 
-        <!-- Clean 2x2 Editorial Card Grid (.glass-card-lite) -->
         <div
           id="projects-grid"
           data-stagger-reveal="true"
           class="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6"
-        >
-          <!-- Hydrated from SITE_DATA.projects -->
-        </div>
+        ></div>
       </section>
 
-      <!-- ===================================================================
-           03. JOURNEY (ALTERNATING WINDING ROADMAP + CORE STACK)
-           =================================================================== -->
+      <!-- 03. JOURNEY -->
       <section
         id="journey"
         data-anchor-section="journey"
@@ -468,29 +402,17 @@
           </p>
         </div>
 
-        <!-- Alternating Winding S-Curve Roadmap (Desktop Left/Right, Mobile Left-Aligned) -->
-        <div
-          id="journey-timeline"
-          class="journey-winding-track relative mb-16"
-          data-journey-reveal="true"
-        >
-          <!-- Hydrated with SVG S-Curve + Milestone Nodes 01-04 -->
-        </div>
+        <div id="journey-timeline" class="journey-winding-track relative mb-16" data-journey-reveal="true"></div>
 
-        <!-- Core Capabilities & Stack Strip -->
         <div>
           <h3 id="journey-capabilities-heading" class="scroll-reveal text-xs font-bold tracking-[0.14em] uppercase mb-4" style="color: var(--text-muted);">
             Core Capabilities &amp; Stack
           </h3>
-          <div id="journey-capabilities" data-stagger-reveal="true" class="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <!-- Hydrated from SITE_DATA[lang].journey.capabilities -->
-          </div>
+          <div id="journey-capabilities" data-stagger-reveal="true" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
         </div>
       </section>
 
-      <!-- ===================================================================
-           04. CERTIFICATES (VERIFIED CREDENTIALS & HONORS)
-           =================================================================== -->
+      <!-- 04. CERTIFICATES -->
       <section
         id="certificates"
         data-anchor-section="certificates"
@@ -514,15 +436,10 @@
           </span>
         </div>
 
-        <!-- Balanced 2-Column Responsive Glass Certificate Grid -->
-        <div id="certificates-grid" data-stagger-reveal="true" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <!-- Hydrated from SITE_DATA[lang].certificates -->
-        </div>
+        <div id="certificates-grid" data-stagger-reveal="true" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
       </section>
 
-      <!-- ===================================================================
-           STAGE 3: 05. GALLERY (VISUAL & PHOTOGRAPHY ARCHIVE)
-           =================================================================== -->
+      <!-- 05. GALLERY -->
       <section
         id="gallery"
         data-anchor-section="gallery"
@@ -546,15 +463,10 @@
           </span>
         </div>
 
-        <!-- Fast-Loading 3-Column Responsive Gallery Grid -->
-        <div id="gallery-grid" data-stagger-reveal="true" class="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5">
-          <!-- Hydrated from SITE_DATA.gallery -->
-        </div>
+        <div id="gallery-grid" data-stagger-reveal="true" class="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5"></div>
       </section>
 
-      <!-- ===================================================================
-           STAGE 4: 06. CONTACT (DATA-DRIVEN)
-           =================================================================== -->
+      <!-- 06. CONTACT -->
       <section
         id="contact"
         data-anchor-section="contact"
@@ -677,9 +589,7 @@
               </a>
             </span>
 
-            <div id="contact-social-links" class="flex flex-wrap items-center gap-2.5 sm:gap-3">
-              <!-- Hydrated from SITE_DATA[lang].contact.links -->
-            </div>
+            <div id="contact-social-links" class="flex flex-wrap items-center gap-2.5 sm:gap-3"></div>
           </div>
         </div>
       </section>
@@ -694,10 +604,34 @@
         style="color: var(--text-muted);"
       >
         <p id="footer-copy">© 2026 Me.marsx .STUDIO — Engineered by Adi Prima Raharja.</p>
+
+        <button
+          type="button"
+          id="admin-login-trigger"
+          class="liquid-glass-pill inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+          style="color: var(--text-secondary);"
+          aria-label="Open Studio Admin login"
+        >
+          <svg
+            class="w-3.5 h-3.5 shrink-0"
+            style="color: var(--accent-primary);"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span>Studio Admin</span>
+        </button>
       </div>
     </footer>
 
-    <!-- Floating Icon-Only Liquid Glass Scroll-to-Top Button -->
+    <!-- Floating Scroll-to-Top Button -->
     <div
       id="scroll-top-wrap"
       class="fixed bottom-6 right-6 z-40 transition-all duration-300 ease-out opacity-0 scale-90 pointer-events-none"
@@ -725,383 +659,10 @@
       </button>
     </div>
 
-    <!-- ===================================================================
-         PROJECT DETAIL MODAL (HIGH-CONTRAST MINIMALIST GLASS)
-         =================================================================== -->
-    <div
-      id="project-modal-backdrop"
-      data-open="false"
-      class="cms-backdrop modal-backdrop-dark fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="project-modal-title"
-      aria-hidden="true"
-    >
-      <div
-        id="project-modal-dialog"
-        class="cms-dialog modal-glass-surface w-full max-w-xl p-6 sm:p-7 my-auto"
-      >
-        <!-- Top: Category & Year Tag + Close Button -->
-        <div class="flex items-center justify-between gap-4 mb-3">
-          <div
-            id="project-modal-meta"
-            class="text-xs font-semibold tracking-[0.06em] uppercase tabular-nums"
-            style="color: var(--accent-primary);"
-          ></div>
-          <button
-            type="button"
-            id="project-modal-close"
-            class="inline-flex items-center justify-center w-8 h-8 rounded-full border shrink-0 cursor-pointer transition-colors hover:bg-black/5 dark:hover:bg-white/10"
-            style="border-color: var(--border-hairline); color: var(--text-primary);"
-            aria-label="Close project detail modal"
-          >
-            <svg
-              class="w-4 h-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M18 6 6 18"></path>
-              <path d="m6 6 12 12"></path>
-            </svg>
-          </button>
-        </div>
+    <!-- Modals Mount Point -->
+    <div id="app-modals-root"></div>
 
-        <!-- Title -->
-        <h2
-          id="project-modal-title"
-          class="text-xl sm:text-2xl font-extrabold tracking-tight mb-4"
-          style="color: var(--text-primary);"
-        ></h2>
-
-        <!-- Clean Preview Image (aspect-video, rounded corners, loading="lazy") -->
-        <div
-          id="project-modal-media"
-          class="relative w-full aspect-video rounded-xl overflow-hidden mb-5 border"
-          style="border-color: var(--border-hairline); background: var(--bg-surface);"
-        ></div>
-
-        <!-- Concise 2-Sentence Overview -->
-        <p
-          id="project-modal-description"
-          class="text-sm sm:text-[15px] leading-relaxed mb-5"
-          style="color: var(--text-secondary);"
-        ></p>
-
-        <!-- Clean Inline Tech Stack Pills -->
-        <div id="project-modal-stack" class="flex flex-wrap gap-2 mb-6"></div>
-
-        <!-- Non-Blocking Feedback Banner -->
-        <div
-          id="project-modal-feedback"
-          role="status"
-          aria-live="polite"
-          class="hidden text-xs px-3.5 py-2.5 rounded-xl border mb-4"
-          style="border-color: var(--border-hairline); background: var(--accent-soft); color: var(--text-primary);"
-        ></div>
-
-        <!-- 2 Action Buttons (Live Demo ↗ & Source Code) -->
-        <div class="flex flex-wrap items-center gap-3 pt-4 border-t" style="border-color: var(--border-hairline);">
-          <a
-            id="project-modal-demo"
-            href="#"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold border whitespace-nowrap transition-transform hover:-translate-y-0.5"
-            style="border-color: var(--border-hairline); background: var(--accent-soft); color: var(--text-primary);"
-          >
-            <span id="project-modal-demo-label">Live Demo ↗</span>
-          </a>
-          <a
-            id="project-modal-source"
-            href="#"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold border whitespace-nowrap transition-transform hover:-translate-y-0.5"
-            style="border-color: var(--border-hairline); color: var(--text-secondary);"
-          >
-            <span id="project-modal-source-label">Source Code</span>
-          </a>
-        </div>
-      </div>
-    </div>
-
-    <!-- ===================================================================
-         GALLERY LIGHTBOX & NOTE READER MODAL (HIGH-CONTRAST GLASS)
-         =================================================================== -->
-    <div
-      id="reader-modal-backdrop"
-      data-open="false"
-      class="cms-backdrop modal-backdrop-dark fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="reader-modal-title"
-      aria-hidden="true"
-    >
-      <div
-        id="reader-modal-dialog"
-        class="cms-dialog modal-glass-surface w-full max-w-2xl p-6 sm:p-7 my-auto"
-      >
-        <div class="flex items-start justify-between gap-4 mb-5">
-          <div>
-            <div
-              id="reader-modal-meta"
-              class="text-xs font-semibold tracking-[0.08em] uppercase mb-1.5"
-              style="color: var(--accent-primary);"
-            ></div>
-            <h2
-              id="reader-modal-title"
-              class="text-xl sm:text-2xl font-extrabold tracking-tight"
-              style="color: var(--text-primary);"
-            ></h2>
-          </div>
-          <button
-            type="button"
-            id="reader-modal-close"
-            class="inline-flex items-center justify-center w-8 h-8 rounded-full border shrink-0 cursor-pointer transition-colors hover:bg-black/5 dark:hover:bg-white/10"
-            style="border-color: var(--border-hairline); color: var(--text-primary);"
-            aria-label="Close modal"
-          >
-            <svg
-              class="w-4 h-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M18 6 6 18"></path>
-              <path d="m6 6 12 12"></path>
-            </svg>
-          </button>
-        </div>
-
-        <div id="reader-modal-body" class="space-y-4"></div>
-      </div>
-    </div>
-
-    <!-- ===================================================================
-         CERTIFICATE LIGHTBOX / DETAIL MODAL (LIQUID GLASS + BACKDROP BLUR)
-         =================================================================== -->
-    <div
-      id="certificate-modal-backdrop"
-      data-open="false"
-      class="cms-backdrop cert-modal-backdrop backdrop-blur-md fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="certificate-modal-title"
-      aria-hidden="true"
-    >
-      <div
-        id="certificate-modal-dialog"
-        class="cms-dialog liquid-glass certificate-modal-surface w-full max-w-2xl p-6 sm:p-7 my-auto"
-      >
-        <div class="flex items-start justify-between gap-4 mb-4">
-          <div>
-            <div
-              id="certificate-modal-meta"
-              class="text-xs font-semibold tracking-[0.06em] uppercase tabular-nums mb-1.5"
-              style="color: var(--accent-primary);"
-            ></div>
-            <h2
-              id="certificate-modal-title"
-              class="text-xl sm:text-2xl font-extrabold tracking-tight"
-              style="color: var(--text-primary);"
-            ></h2>
-          </div>
-          <button
-            type="button"
-            id="certificate-modal-close"
-            class="liquid-glass-pill inline-flex items-center justify-center w-9 h-9 shrink-0 cursor-pointer"
-            style="color: var(--text-primary);"
-            aria-label="Close certificate modal"
-          >
-            <svg
-              class="w-4 h-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M18 6 6 18"></path>
-              <path d="m6 6 12 12"></path>
-            </svg>
-          </button>
-        </div>
-
-        <!-- Large Certificate Inspection Frame -->
-        <div
-          id="certificate-modal-media"
-          class="relative w-full aspect-[16/10] rounded-2xl overflow-hidden mb-5 border"
-          style="border-color: var(--border-hairline); background: var(--bg-surface);"
-        ></div>
-
-        <!-- Credential Details Grid -->
-        <dl
-          class="grid grid-cols-1 sm:grid-cols-3 gap-4 py-4 mb-4 border-y text-xs sm:text-[13px]"
-          style="border-color: var(--border-hairline);"
-        >
-          <div>
-            <dt id="certificate-modal-issuer-label" class="font-medium mb-1" style="color: var(--text-muted);">
-              Issuer
-            </dt>
-            <dd id="certificate-modal-issuer" class="font-semibold" style="color: var(--text-primary);"></dd>
-          </div>
-          <div>
-            <dt id="certificate-modal-date-label" class="font-medium mb-1" style="color: var(--text-muted);">
-              Issued
-            </dt>
-            <dd id="certificate-modal-date" class="font-semibold tabular-nums" style="color: var(--text-primary);"></dd>
-          </div>
-          <div>
-            <dt id="certificate-modal-id-label" class="font-medium mb-1" style="color: var(--text-muted);">
-              Credential ID
-            </dt>
-            <dd id="certificate-modal-id" class="font-mono font-semibold tabular-nums break-all" style="color: var(--text-primary);"></dd>
-          </div>
-        </dl>
-
-        <!-- Summary -->
-        <p
-          id="certificate-modal-summary"
-          class="text-sm sm:text-[15px] leading-relaxed mb-5"
-          style="color: var(--text-secondary);"
-        ></p>
-
-        <!-- External Verification Link (Shown when verifyUrl exists) -->
-        <div id="certificate-modal-actions" class="flex flex-wrap items-center justify-between gap-3 pt-2">
-          <span
-            id="certificate-modal-category"
-            class="text-xs font-medium"
-            style="color: var(--text-muted);"
-          ></span>
-          <a
-            id="certificate-modal-verify"
-            href="#"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="liquid-glass-pill inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0"
-            style="color: var(--text-primary);"
-          >
-            <span id="certificate-modal-verify-label">Verify Credential ↗</span>
-          </a>
-        </div>
-      </div>
-    </div>
-
-    <!-- ===================================================================
-         VANILLA JS (ES6+): DATA-DRIVEN HYDRATION & UI CONTROLLERS
-         =================================================================== -->
-    <!-- ===================================================================
-         VANILLA JS (ES6+): DATA-DRIVEN HYDRATION & UI CONTROLLERS
-         =================================================================== -->
-    <script type="module">
-      import {
-        currentLanguage,
-        fetchSiteData,
-        fetchProjects,
-        fetchJourney,
-        fetchCertificates,
-        fetchGallery,
-        fetchContact,
-      } from '/src/data/siteData.js';
-      import { initThemeController } from '/src/scripts/theme.js';
-      import {
-        initMobileMenu,
-        initScrollSpy,
-        initLanguageController,
-      } from '/src/scripts/navigation.js';
-      import {
-        initRevealAnimations,
-        initCardOpticalSpotlight,
-      } from '/src/scripts/effects.js';
-      import {
-        initProjectModal,
-        initCertificateModal,
-        initReaderModal,
-      } from '/src/scripts/modals.js';
-      import {
-        hydrateSiteContent,
-        initPortfolioSection,
-        initJourneySection,
-        initCertificatesSection,
-        initGallerySection,
-        initContactSection,
-      } from '/src/scripts/sections.js';
-
-      /**
-       * Boot Application
-       */
-      document.addEventListener('DOMContentLoaded', async function () {
-        const [data, projects, journey, certificates, gallery, contact] = await Promise.all([
-          fetchSiteData(currentLanguage),
-          fetchProjects(currentLanguage),
-          fetchJourney(currentLanguage),
-          fetchCertificates(currentLanguage),
-          fetchGallery(currentLanguage),
-          fetchContact(currentLanguage),
-        ]);
-
-        hydrateSiteContent(data);
-        initThemeController();
-        initMobileMenu();
-        const projectModalApi = initProjectModal(data.projectUi);
-        const certificateModalApi = initCertificateModal(data.certificateUi);
-        const readerModalApi = initReaderModal();
-        const portfolioApi = initPortfolioSection(
-          projects,
-          data.projectUi,
-          projectModalApi.openProjectModal
-        );
-        const journeyApi = initJourneySection(journey, data.journeyUi);
-        const certificatesApi = initCertificatesSection(
-          certificates,
-          data.certificateUi,
-          certificateModalApi.openCertificateModal
-        );
-        const galleryApi = initGallerySection(
-          gallery,
-          data.galleryUi,
-          readerModalApi.openGalleryLightbox
-        );
-        const contactApi = initContactSection(contact);
-        const spotlightApi = initCardOpticalSpotlight();
-        const scrollSpyApi = initScrollSpy();
-        initRevealAnimations();
-
-        initLanguageController(async function (nextLang) {
-          const [nextData, nextProjects, nextJourney, nextCertificates, nextGallery, nextContact] =
-            await Promise.all([
-              fetchSiteData(nextLang),
-              fetchProjects(nextLang),
-              fetchJourney(nextLang),
-              fetchCertificates(nextLang),
-              fetchGallery(nextLang),
-              fetchContact(nextLang),
-            ]);
-          hydrateSiteContent(nextData);
-          projectModalApi.updateUi(nextData.projectUi);
-          certificateModalApi.updateUi(nextData.certificateUi);
-          portfolioApi.update(nextProjects, nextData.projectUi);
-          journeyApi.update(nextJourney, nextData.journeyUi);
-          certificatesApi.update(nextCertificates, nextData.certificateUi);
-          galleryApi.update(nextGallery, nextData.galleryUi);
-          contactApi.update(nextContact);
-          scrollSpyApi.refresh();
-          if (spotlightApi && typeof spotlightApi.refreshCards === 'function') {
-            spotlightApi.refreshCards();
-          }
-        });
-      });
-    </script>
+    <!-- Application Entrypoint -->
+    <script type="module" src="/src/scripts/app.js"></script>
   </body>
 </html>

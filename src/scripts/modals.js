@@ -262,30 +262,46 @@ export function initReaderModal() {
   function openGalleryLightbox(frame, sourceEl) {
     if (!backdrop || !bodyEl) return;
     lastTriggerEl = sourceEl || null;
-    if (metaEl) metaEl.textContent = frame.category + ' · ' + frame.year;
-    if (titleEl) titleEl.textContent = frame.title;
+
+    const metaParts = [frame.category, frame.year].filter(Boolean);
+    if (metaEl) {
+      if (metaParts.length > 0) {
+        metaEl.textContent = metaParts.join(' · ');
+        metaEl.classList.remove('hidden');
+      } else {
+        metaEl.textContent = '';
+        metaEl.classList.add('hidden');
+      }
+    }
+
+    if (titleEl) titleEl.textContent = frame.title || '';
 
     bodyEl.innerHTML = '';
 
-    const imgWrap = document.createElement('div');
-    imgWrap.className = 'relative w-full aspect-[4/3] rounded-2xl overflow-hidden border';
-    imgWrap.style.borderColor = 'var(--border-hairline)';
-    imgWrap.style.background = 'var(--bg-surface)';
+    const resolvedSrc = frame.imageUrl || frame.image_url || frame.src || '';
 
-    const img = document.createElement('img');
-    img.src = frame.src;
-    img.alt = frame.title;
-    img.setAttribute('referrerpolicy', 'no-referrer');
-    img.className = 'w-full h-full object-cover';
-    imgWrap.appendChild(img);
+    if (resolvedSrc) {
+      const imgWrap = document.createElement('div');
+      imgWrap.className = 'relative w-full aspect-[4/3] rounded-2xl overflow-hidden border';
+      imgWrap.style.borderColor = 'var(--border-hairline)';
+      imgWrap.style.background = 'var(--bg-surface)';
 
-    const caption = document.createElement('p');
-    caption.className = 'text-sm leading-relaxed';
-    caption.style.color = 'var(--text-secondary)';
-    caption.textContent = frame.caption;
+      const img = document.createElement('img');
+      img.src = resolvedSrc;
+      img.alt = frame.title || 'Gallery photo';
+      img.setAttribute('referrerpolicy', 'no-referrer');
+      img.className = 'w-full h-full object-cover';
+      imgWrap.appendChild(img);
+      bodyEl.appendChild(imgWrap);
+    }
 
-    bodyEl.appendChild(imgWrap);
-    bodyEl.appendChild(caption);
+    if (frame.caption) {
+      const caption = document.createElement('p');
+      caption.className = 'text-sm leading-relaxed';
+      caption.style.color = 'var(--text-secondary)';
+      caption.textContent = frame.caption;
+      bodyEl.appendChild(caption);
+    }
 
     backdrop.dataset.open = 'true';
     backdrop.setAttribute('aria-hidden', 'false');

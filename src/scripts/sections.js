@@ -708,103 +708,6 @@ export function initJourneySection(initialJourney, initialUi) {
 }
 
 /**
- * 04. Certificates: Responsive Glass Grid (.glass-card-lite + Adaptive Optical Spotlight)
- */
-export function initCertificatesSection(initialCertificates, initialUi, onSelectCertificate) {
-  const grid = document.getElementById('certificates-grid');
-  if (!grid) return { update: function () {} };
-
-  function render(certificates, certUi) {
-    const ui = certUi || {};
-    grid.innerHTML = '';
-
-    certificates.forEach(function (cert, idx) {
-      const revealWrap = document.createElement('div');
-      revealWrap.className = 'certificate-reveal flex';
-      revealWrap.style.transitionDelay = idx * 150 + 'ms';
-
-      const card = document.createElement('article');
-      card.className =
-        'group glass-card-lite glass-card-lite-interactive w-full p-5 sm:p-6 flex flex-col justify-between cursor-pointer';
-      card.tabIndex = 0;
-      card.setAttribute('role', 'button');
-      card.setAttribute('aria-label', (ui.viewAriaPrefix || 'View certificate: ') + cert.title);
-
-      const topBlock = document.createElement('div');
-
-      const mediaBox = document.createElement('div');
-      mediaBox.className =
-        'relative w-full aspect-[16/10] rounded-[0.875rem] overflow-hidden mb-5 border';
-      mediaBox.style.borderColor = 'var(--border-hairline)';
-      mediaBox.style.background = 'var(--bg-surface)';
-      mediaBox.appendChild(buildCertificateMedia(cert, ui, false));
-
-      const meta = document.createElement('div');
-      meta.className = 'text-xs font-medium tracking-wide mb-2 tabular-nums';
-      meta.style.color = 'var(--text-muted)';
-      meta.textContent = cert.issuer + ' · ' + cert.date;
-
-      const title = document.createElement('h3');
-      title.className = 'text-lg sm:text-xl font-bold tracking-tight mb-2';
-      title.style.color = 'var(--text-primary)';
-      title.textContent = cert.title;
-
-      const summary = document.createElement('p');
-      summary.className = 'text-sm leading-relaxed line-clamp-2 mb-5';
-      summary.style.color = 'var(--text-secondary)';
-      summary.textContent = cert.summary;
-
-      topBlock.appendChild(mediaBox);
-      topBlock.appendChild(meta);
-      topBlock.appendChild(title);
-      topBlock.appendChild(summary);
-      card.appendChild(topBlock);
-
-      const bottomRow = document.createElement('div');
-      bottomRow.className = 'pt-4 border-t flex flex-wrap items-center justify-between gap-3';
-      bottomRow.style.borderColor = 'var(--border-hairline)';
-
-      const credId = document.createElement('span');
-      credId.className = 'text-xs font-mono tabular-nums';
-      credId.style.color = 'var(--text-muted)';
-      credId.textContent = cert.credentialId;
-
-      const actionBtn = document.createElement('button');
-      actionBtn.type = 'button';
-      actionBtn.className =
-        'text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-transform duration-200 group-hover:translate-x-0.5';
-      actionBtn.style.color = 'var(--accent-primary)';
-      actionBtn.textContent = ui.viewCertificate || 'View Certificate →';
-      actionBtn.tabIndex = -1;
-
-      actionBtn.addEventListener('click', function (event) {
-        event.stopPropagation();
-        onSelectCertificate(cert, card);
-      });
-
-      card.addEventListener('click', function () {
-        onSelectCertificate(cert, card);
-      });
-      card.addEventListener('keydown', function (event) {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          onSelectCertificate(cert, card);
-        }
-      });
-
-      bottomRow.appendChild(credId);
-      bottomRow.appendChild(actionBtn);
-      card.appendChild(bottomRow);
-      revealWrap.appendChild(card);
-      grid.appendChild(revealWrap);
-    });
-  }
-
-  render(initialCertificates, initialUi);
-  return { update: render };
-}
-
-/**
  * 05. Gallery Grid Controller (.glass-card-lite)
  */
 export function initGallerySection(initialItems, initialUi, onSelectFrame) {
@@ -815,7 +718,7 @@ export function initGallerySection(initialItems, initialUi, onSelectFrame) {
     const ui = galleryUi || { frameAriaPrefix: 'View gallery frame: ' };
     grid.innerHTML = '';
 
-    galleryItems.forEach(function (item, idx) {
+    (galleryItems || []).forEach(function (item, idx) {
       const revealWrap = document.createElement('div');
       revealWrap.className = 'gallery-reveal';
       revealWrap.style.transitionDelay = idx * 150 + 'ms';
@@ -837,25 +740,31 @@ export function initGallerySection(initialItems, initialUi, onSelectFrame) {
       fallback.style.color = 'var(--text-muted)';
       fallback.textContent = item.title;
 
-      const img = document.createElement('img');
-      img.src = item.src;
-      img.alt = item.title + ' — ' + item.category;
-      img.loading = 'lazy';
-      img.decoding = 'async';
-      img.setAttribute('referrerpolicy', 'no-referrer');
-      img.className =
-        'w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]';
-      img.addEventListener(
-        'error',
-        function () {
-          img.classList.add('hidden');
-          fallback.classList.remove('hidden');
-        },
-        { once: true }
-      );
+      const resolvedSrc = item.imageUrl || item.image_url || item.src || '';
+
+      if (resolvedSrc) {
+        const img = document.createElement('img');
+        img.src = resolvedSrc;
+        img.alt = item.title + (item.category ? ' — ' + item.category : '');
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.setAttribute('referrerpolicy', 'no-referrer');
+        img.className =
+          'w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]';
+        img.addEventListener(
+          'error',
+          function () {
+            img.classList.add('hidden');
+            fallback.classList.remove('hidden');
+          },
+          { once: true }
+        );
+        mediaBox.appendChild(img);
+      } else {
+        fallback.classList.remove('hidden');
+      }
 
       mediaBox.appendChild(fallback);
-      mediaBox.appendChild(img);
 
       const captionBar = document.createElement('figcaption');
       captionBar.className = 'pt-2.5 px-1 flex items-baseline justify-between gap-2';
@@ -865,13 +774,15 @@ export function initGallerySection(initialItems, initialUi, onSelectFrame) {
       title.style.color = 'var(--text-primary)';
       title.textContent = item.title;
 
-      const cat = document.createElement('span');
-      cat.className = 'text-[11px] shrink-0 hidden sm:inline';
-      cat.style.color = 'var(--text-muted)';
-      cat.textContent = item.category;
-
       captionBar.appendChild(title);
-      captionBar.appendChild(cat);
+
+      if (item.category) {
+        const cat = document.createElement('span');
+        cat.className = 'text-[11px] shrink-0 hidden sm:inline';
+        cat.style.color = 'var(--text-muted)';
+        cat.textContent = item.category;
+        captionBar.appendChild(cat);
+      }
 
       card.appendChild(mediaBox);
       card.appendChild(captionBar);
@@ -1013,5 +924,77 @@ export function initContactSection(initialContact) {
   }
 
   render(initialContact);
+  return { update: render };
+}
+
+/**
+ * 04. Certificates: Simple Clean Card (Image + Description + Google Drive Link)
+ */
+export function initCertificatesSection(initialCertificates) {
+  const grid = document.getElementById('certificates-grid');
+  if (!grid) return { update: function () {} };
+
+  function render(certificates) {
+    grid.innerHTML = '';
+
+    (certificates || []).forEach(function (cert, idx) {
+      const revealWrap = document.createElement('div');
+      revealWrap.className = 'certificate-reveal flex';
+      revealWrap.style.transitionDelay = idx * 150 + 'ms';
+
+      const card = document.createElement('article');
+      card.className = 'glass-card-lite w-full p-5 sm:p-6 flex flex-col justify-between gap-4';
+
+      const topBlock = document.createElement('div');
+
+      const mediaBox = document.createElement('div');
+      mediaBox.className =
+        'relative w-full aspect-[16/10] rounded-[0.875rem] overflow-hidden mb-4 border';
+      mediaBox.style.borderColor = 'var(--border-hairline)';
+      mediaBox.style.background = 'var(--bg-surface)';
+
+      if (cert.imageUrl) {
+        const img = document.createElement('img');
+        img.src = cert.imageUrl;
+        img.alt = cert.description || cert.title || 'Certificate';
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.className = 'w-full h-full object-cover';
+        mediaBox.appendChild(img);
+      }
+
+      const desc = document.createElement('p');
+      desc.className = 'text-sm leading-relaxed';
+      desc.style.color = 'var(--text-secondary)';
+      desc.textContent = cert.description || cert.title || '';
+
+      topBlock.appendChild(mediaBox);
+      topBlock.appendChild(desc);
+      card.appendChild(topBlock);
+
+      if (cert.driveUrl) {
+        const footerRow = document.createElement('div');
+        footerRow.className = 'pt-3.5 border-t flex items-center justify-end';
+        footerRow.style.borderColor = 'var(--border-hairline)';
+
+        const driveLink = document.createElement('a');
+        driveLink.href = cert.driveUrl;
+        driveLink.target = '_blank';
+        driveLink.rel = 'noopener noreferrer';
+        driveLink.className =
+          'inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold transition-transform duration-200 hover:translate-x-0.5';
+        driveLink.style.color = 'var(--accent-primary)';
+        driveLink.textContent = 'Google Drive ↗';
+
+        footerRow.appendChild(driveLink);
+        card.appendChild(footerRow);
+      }
+
+      revealWrap.appendChild(card);
+      grid.appendChild(revealWrap);
+    });
+  }
+
+  render(initialCertificates);
   return { update: render };
 }
