@@ -1250,8 +1250,7 @@ export function initCertificatesSection(initialCertificates, initialUi, initialL
 
       const mediaBox = document.createElement('div');
       mediaBox.className =
-        'relative w-full aspect-[16/10] rounded-[0.875rem] overflow-hidden mb-4 border';
-      mediaBox.style.borderColor = 'var(--border-hairline)';
+        'cert-blend-frame relative w-full aspect-[16/10] rounded-[1rem] overflow-hidden mb-4';
       mediaBox.style.background = 'var(--bg-surface)';
 
       if (cert.imageUrl) {
@@ -1260,7 +1259,17 @@ export function initCertificatesSection(initialCertificates, initialUi, initialL
         img.alt = cert.description || cert.title || 'Certificate';
         img.loading = 'lazy';
         img.decoding = 'async';
-        img.className = 'w-full h-full object-cover';
+        img.className = 'cert-blend-img w-full h-full object-cover';
+        img.addEventListener(
+          'load',
+          function () {
+            img.classList.add('is-loaded');
+          },
+          { once: true }
+        );
+        if (img.complete) {
+          img.classList.add('is-loaded');
+        }
         mediaBox.appendChild(img);
       }
 

@@ -974,3 +974,123 @@ html.reveal-ready .contact-reveal.is-visible .contact-pill-reveal {
     opacity: 0 !important;
   }
 }
+
+/* =====================================================================
+   9. CERTIFICATE CARD BLENDED MEDIA TRANSITION
+   ===================================================================== */
+.cert-blend-frame {
+  position: relative;
+  -webkit-mask-image: radial-gradient(ellipse 92% 90% at 50% 50%, #000 66%, rgba(0, 0, 0, 0.45) 86%, transparent 100%);
+  mask-image: radial-gradient(ellipse 92% 90% at 50% 50%, #000 66%, rgba(0, 0, 0, 0.45) 86%, transparent 100%);
+}
+
+.cert-blend-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 24px 6px var(--bg-surface),
+    inset 0 -18px 22px -6px var(--bg-surface);
+  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cert-blend-img {
+  filter: blur(2.5px) saturate(0.92);
+  transform: scale(1.03);
+  transition:
+    filter 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 560ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 450ms ease;
+}
+
+.cert-blend-img.is-loaded {
+  filter: blur(1.2px) saturate(0.96);
+  transform: scale(1.015);
+}
+
+#certificates .glass-card-lite:hover .cert-blend-img,
+#certificates .glass-card-lite:focus-within .cert-blend-img {
+  filter: blur(0px) saturate(1.02);
+  transform: scale(1.04);
+}
+
+#certificates .glass-card-lite:hover .cert-blend-frame::after {
+  opacity: 0.72;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cert-blend-img,
+  .cert-blend-frame::after {
+    filter: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* =====================================================================
+   10. LIQUID GLASS CURVED LIGHT (MOBILE & DESKTOP DEPLOY CONSISTENCY)
+   ===================================================================== */
+.liquid-glass,
+.liquid-glass-pill,
+.glass-card-lite {
+  box-shadow:
+    inset 0 2px 3.5px rgba(255, 255, 255, 0.85),
+    inset 0 -3px 6px rgba(15, 23, 42, 0.14),
+    0 10px 24px -6px rgba(15, 23, 42, 0.14);
+}
+
+html.dark .liquid-glass,
+html.dark .liquid-glass-pill,
+html.dark .glass-card-lite {
+  box-shadow:
+    inset 0 1.5px 3.5px rgba(255, 255, 255, 0.30),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.78),
+    0 12px 28px -6px rgba(0, 0, 0, 0.72);
+}
+
+#projects .glass-card-lite::before,
+#journey .glass-card-lite::before,
+#certificates .glass-card-lite::before,
+#gallery .glass-card-lite::before {
+  opacity: 0.65;
+  background: radial-gradient(
+    135% 80% at 50% 0%,
+    rgba(255, 255, 255, 0.34),
+    rgba(59, 130, 246, 0.08) 52%,
+    transparent 84%
+  );
+}
+
+html.dark #projects .glass-card-lite::before,
+html.dark #journey .glass-card-lite::before,
+html.dark #certificates .glass-card-lite::before,
+html.dark #gallery .glass-card-lite::before {
+  background: radial-gradient(
+    135% 80% at 50% 0%,
+    rgba(255, 255, 255, 0.17),
+    rgba(96, 165, 250, 0.08) 52%,
+    transparent 84%
+  );
+}
+
+#projects .glass-card-lite:hover::before,
+#journey .glass-card-lite:hover::before,
+#certificates .glass-card-lite:hover::before,
+#gallery .glass-card-lite:hover::before,
+#projects .glass-card-lite:active::before,
+#journey .glass-card-lite:active::before,
+#certificates .glass-card-lite:active::before,
+#gallery .glass-card-lite:active::before {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #projects .glass-card-lite::before,
+  #journey .glass-card-lite::before,
+  #certificates .glass-card-lite::before,
+  #gallery .glass-card-lite::before {
+    opacity: 0.5 !important;
+  }
+}

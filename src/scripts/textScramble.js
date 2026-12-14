@@ -1,11 +1,14 @@
 const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/#*';
+const DEFAULT_ROLE_TEXT = 'FULL STACK DEVELOPER & WEB DEVELOPER';
 
 export function scrambleElementOnce(el, options = {}) {
   if (!el) return;
 
-  const rawText = (options.text || el.dataset.scrambleTarget || el.textContent || '')
-    .replace(/\s+/g, ' ')
-    .trim();
+  const explicitText = (options.text || '').replace(/\s+/g, ' ').trim();
+  const existingTarget = (el.dataset.scrambleTarget || '').replace(/\s+/g, ' ').trim();
+  const currentDomText = (el.textContent || '').replace(/\s+/g, ' ').trim();
+
+  const rawText = explicitText || existingTarget || currentDomText || DEFAULT_ROLE_TEXT;
   if (!rawText) return;
 
   el.dataset.scrambleTarget = rawText;
@@ -15,15 +18,20 @@ export function scrambleElementOnce(el, options = {}) {
     el._scrambleRafId = null;
   }
 
+  const prefersReduced =
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReduced) {
+    el.textContent = rawText;
+    return;
+  }
+
   // Kunci dimensi & cegah reflow yang bikin elemen di bawahnya ikut bergetar
   const rect = el.getBoundingClientRect();
-  const prevDisplay = el.style.display;
   const prevMinWidth = el.style.minWidth;
   const prevMinHeight = el.style.minHeight;
   const prevFontVariant = el.style.fontVariantNumeric;
 
   if (rect.width > 0) {
-    el.style.display = prevDisplay || 'inline-block';
     el.style.minWidth = `${Math.ceil(rect.width)}px`;
   }
   if (rect.height > 0) {
@@ -68,7 +76,10 @@ export function scrambleElementOnce(el, options = {}) {
         }
       }
 
-      el.textContent = currentScrambled.join('');
+      const nextText = currentScrambled.join('');
+      if (nextText && nextText.trim()) {
+        el.textContent = nextText;
+      }
     }
 
     if (rawProgress < 1) {
@@ -78,7 +89,6 @@ export function scrambleElementOnce(el, options = {}) {
       el.textContent = rawText;
 
       // Kembalikan style inline setelah animasi selesai
-      el.style.display = prevDisplay;
       el.style.minWidth = prevMinWidth;
       el.style.minHeight = prevMinHeight;
       el.style.fontVariantNumeric = prevFontVariant;
@@ -140,13 +150,39 @@ export function initRoleScrambleController(customSelector) {
   function runScramble(force = false) {
     const targetEl = findTargetElement();
     if (!targetEl) return false;
+
+    const savedTarget = (targetEl.dataset.scrambleTarget || '').trim();
+    const currentText = (targetEl.textContent || '').replace(/\s+/g, ' ').trim();
+    const textToUse = savedTarget || currentText || DEFAULT_ROLE_TEXT;
+    targetEl.dataset.scrambleTarget = textToUse;
+
     if (!force && hasInitialScrambled && targetEl.dataset.scramblePlayed === 'true') {
+      if (!currentText) targetEl.textContent = textToUse;
       return true;
     }
+
     targetEl.dataset.scramblePlayed = 'true';
     hasInitialScrambled = true;
-    scrambleElementOnce(targetEl, { duration: 1350, tickMs: 55 });
+    scrambleElementOnce(targetEl, {
+      text: textToUse,
+      duration: 1350,
+      tickMs: 55,
+    });
     return true;
+  }
+
+  const observer = new MutationObserver(function () {
+    const targetEl = findTargetElement();
+    if (!targetEl) return;
+    const savedTarget = (targetEl.dataset.scrambleTarget || '').trim();
+    const currentText = (targetEl.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!targetEl._scrambleRafId && savedTarget && !currentText) {
+      targetEl.textContent = savedTarget;
+    }
+  });
+
+  if (document.body) {
+    observer.observe(document.body, { childList: true, subtree: true });
   }
 
   const timers = [120, 380, 850, 1500].map((delay) =>
