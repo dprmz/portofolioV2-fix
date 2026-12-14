@@ -2,33 +2,59 @@
  * Smooth 60fps Luxury Editorial Entrance Animations + Replay on Return to Top
  */
 export function initRevealAnimations() {
+  const rootEl = document.documentElement;
+  const prefersReducedMotion =
+    window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (!prefersReducedMotion) {
+    rootEl.classList.add('reveal-ready');
+  }
+
   window.requestAnimationFrame(function () {
     window.requestAnimationFrame(function () {
-      document.documentElement.classList.add('page-loaded');
+      rootEl.classList.add('page-loaded');
       window.setTimeout(function () {
-        document.documentElement.classList.add('nav-settled');
+        rootEl.classList.add('nav-settled');
       }, 980);
     });
   });
 
-  const revealTargets = document.querySelectorAll(
-    '.scroll-reveal, [data-stagger-reveal="true"], [data-contact-reveal="true"]'
-  );
-  const journeyTracks = document.querySelectorAll('[data-journey-reveal="true"]');
+  const revealSelector =
+    '.scroll-reveal, [data-stagger-reveal="true"], [data-contact-reveal="true"]';
+  const journeySelector = '[data-journey-reveal="true"]';
+
+  function getRevealTargets() {
+    return Array.from(document.querySelectorAll(revealSelector));
+  }
+
+  function getJourneyTracks() {
+    return Array.from(document.querySelectorAll(journeySelector));
+  }
 
   let sectionObserver = null;
   let journeyObserver = null;
 
-  if (!('IntersectionObserver' in window)) {
-    revealTargets.forEach(function (el) {
+  function revealImmediately(elements) {
+    elements.forEach(function (el) {
       el.classList.add('is-visible');
+      if (el.matches && el.matches(journeySelector)) {
+        el.querySelectorAll('.journey-step').forEach(function (step) {
+          step.classList.add('is-visible');
+        });
+      }
     });
-    journeyTracks.forEach(function (track) {
-      track.classList.add('is-visible');
-      track.querySelectorAll('.journey-step').forEach(function (step) {
-        step.classList.add('is-visible');
-      });
-    });
+  }
+
+  function isInViewport(el) {
+    const rect = el.getBoundingClientRect();
+    const vh = window.innerHeight || document.documentElement.clientHeight || 0;
+    return rect.top < vh * 0.95 && rect.bottom > 0;
+  }
+
+  if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+    revealImmediately(getRevealTargets());
+    revealImmediately(getJourneyTracks());
   } else {
     sectionObserver = new IntersectionObserver(
       function (entries, observer) {
@@ -38,12 +64,8 @@ export function initRevealAnimations() {
           observer.unobserve(entry.target);
         });
       },
-      { threshold: 0.15 }
+      { threshold: 0.08, rootMargin: '0px 0px -20px 0px' }
     );
-
-    revealTargets.forEach(function (el) {
-      sectionObserver.observe(el);
-    });
 
     journeyObserver = new IntersectionObserver(
       function (entries, observer) {
@@ -56,16 +78,70 @@ export function initRevealAnimations() {
           observer.unobserve(entry.target);
         });
       },
-      { threshold: 0.15 }
+      { threshold: 0.08, rootMargin: '0px 0px -20px 0px' }
     );
 
-    journeyTracks.forEach(function (track) {
-      journeyObserver.observe(track);
+    getRevealTargets().forEach(function (el) {
+      if (isInViewport(el)) {
+        el.classList.add('is-visible');
+      } else {
+        sectionObserver.observe(el);
+      }
+    });
+
+    getJourneyTracks().forEach(function (track) {
+      if (isInViewport(track)) {
+        track.classList.add('is-visible');
+        track.querySelectorAll('.journey-step').forEach(function (step) {
+          step.classList.add('is-visible');
+        });
+      } else {
+        journeyObserver.observe(track);
+      }
+    });
+  }
+
+  function refreshReveals() {
+    if (prefersReducedMotion || !sectionObserver || !journeyObserver) {
+      revealImmediately(getRevealTargets());
+      revealImmediately(getJourneyTracks());
+      return;
+    }
+
+    getRevealTargets().forEach(function (el) {
+      if (el.classList.contains('is-visible')) return;
+      if (isInViewport(el)) {
+        el.classList.add('is-visible');
+        sectionObserver.unobserve(el);
+      } else {
+        sectionObserver.observe(el);
+      }
+    });
+
+    getJourneyTracks().forEach(function (track) {
+      if (track.classList.contains('is-visible')) {
+        track.querySelectorAll('.journey-step').forEach(function (step) {
+          step.classList.add('is-visible');
+        });
+        return;
+      }
+      if (isInViewport(track)) {
+        track.classList.add('is-visible');
+        track.querySelectorAll('.journey-step').forEach(function (step) {
+          step.classList.add('is-visible');
+        });
+        journeyObserver.unobserve(track);
+      } else {
+        journeyObserver.observe(track);
+      }
     });
   }
 
   function replayAllEntranceAnimations() {
-    document.documentElement.classList.remove('page-loaded');
+    const revealTargets = getRevealTargets();
+    const journeyTracks = getJourneyTracks();
+
+    rootEl.classList.remove('page-loaded');
 
     revealTargets.forEach(function (el) {
       el.classList.remove('is-visible', 'is-revealed');
@@ -78,36 +154,37 @@ export function initRevealAnimations() {
       });
     });
 
-    void document.documentElement.offsetHeight;
+    void rootEl.offsetHeight;
 
-    if (sectionObserver) {
+    if (sectionObserver && journeyObserver) {
       revealTargets.forEach(function (el) {
         sectionObserver.unobserve(el);
-        sectionObserver.observe(el);
+        if (isInViewport(el)) {
+          el.classList.add('is-visible');
+        } else {
+          sectionObserver.observe(el);
+        }
       });
-    } else {
-      revealTargets.forEach(function (el) {
-        el.classList.add('is-visible');
-      });
-    }
 
-    if (journeyObserver) {
       journeyTracks.forEach(function (track) {
         journeyObserver.unobserve(track);
-        journeyObserver.observe(track);
+        if (isInViewport(track)) {
+          track.classList.add('is-visible');
+          track.querySelectorAll('.journey-step').forEach(function (step) {
+            step.classList.add('is-visible');
+          });
+        } else {
+          journeyObserver.observe(track);
+        }
       });
     } else {
-      journeyTracks.forEach(function (track) {
-        track.classList.add('is-visible');
-        track.querySelectorAll('.journey-step').forEach(function (step) {
-          step.classList.add('is-visible');
-        });
-      });
+      revealImmediately(revealTargets);
+      revealImmediately(journeyTracks);
     }
 
     window.requestAnimationFrame(function () {
       window.requestAnimationFrame(function () {
-        document.documentElement.classList.add('page-loaded');
+        rootEl.classList.add('page-loaded');
       });
     });
   }
@@ -135,6 +212,9 @@ export function initRevealAnimations() {
       if (!scrollBtnTicking) {
         scrollBtnTicking = true;
         window.requestAnimationFrame(syncScrollTopVisibility);
+      }
+      if (!prefersReducedMotion) {
+        refreshReveals();
       }
     },
     { passive: true }
@@ -165,6 +245,8 @@ export function initRevealAnimations() {
       window.requestAnimationFrame(monitorTopArrival);
     });
   }
+
+  return { refreshReveals: refreshReveals };
 }
 
 /**
