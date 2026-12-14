@@ -1094,3 +1094,57 @@ html.dark #gallery .glass-card-lite::before {
     opacity: 0.5 !important;
   }
 }
+
+/* =====================================================================
+   11. ENHANCED CURVED LIQUID GLASS HIGHLIGHT (MOBILE & DESKTOP)
+   ===================================================================== */
+.liquid-glass-pill,
+.liquid-glass {
+  overflow: hidden;
+}
+
+.liquid-glass-pill::before,
+.liquid-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      120% 65% at 50% 0%,
+      rgba(255, 255, 255, 0.72) 0%,
+      rgba(255, 255, 255, 0.22) 45%,
+      transparent 78%
+    ),
+    radial-gradient(
+      115% 55% at 50% 100%,
+      rgba(15, 23, 42, 0.14) 0%,
+      transparent 72%
+    );
+  opacity: 0.92;
+  z-index: 1;
+}
+
+html.dark .liquid-glass-pill::before,
+html.dark .liquid-glass::before {
+  background:
+    radial-gradient(
+      120% 65% at 50% 0%,
+      rgba(255, 255, 255, 0.34) 0%,
+      rgba(96, 165, 250, 0.10) 45%,
+      transparent 78%
+    ),
+    radial-gradient(
+      115% 55% at 50% 100%,
+      rgba(0, 0, 0, 0.65) 0%,
+      transparent 75%
+    );
+  opacity: 0.95;
+}
+
+.liquid-glass-pill > *,
+.liquid-glass > * {
+  position: relative;
+  z-index: 2;
+}
