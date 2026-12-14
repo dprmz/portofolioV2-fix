@@ -4,7 +4,7 @@ import {
   fetchContact,
 } from '/src/data/siteData.js';
 
-export async function applyLiveHeroFromSupabase(lang) {
+export async function fetchHeroSettingsLive(lang) {
   try {
     const { data: row, error } = await supabase
       .from('site_settings')
@@ -13,12 +13,26 @@ export async function applyLiveHeroFromSupabase(lang) {
       .maybeSingle();
 
     if (!error && row) {
-      const headlineEl = document.getElementById('hero-headline');
-      const bioEl = document.getElementById('hero-bio');
-      if (headlineEl && row.hero_headline) headlineEl.textContent = row.hero_headline;
-      if (bioEl && row.hero_bio) bioEl.textContent = row.hero_bio;
+      return {
+        headline: row.hero_headline || '',
+        bio: row.hero_bio || '',
+      };
     }
   } catch (e) {}
+  return { headline: '', bio: '' };
+}
+
+export async function applyLiveHeroFromSupabase(lang) {
+  const hero = await fetchHeroSettingsLive(lang);
+  const headlineEl = document.getElementById('hero-headline');
+  const bioEl = document.getElementById('hero-bio');
+
+  if (headlineEl && hero.headline && headlineEl.textContent !== hero.headline) {
+    headlineEl.textContent = hero.headline;
+  }
+  if (bioEl && hero.bio && bioEl.textContent !== hero.bio) {
+    bioEl.textContent = hero.bio;
+  }
 }
 
 export async function loadProjectsWithFallback(lang) {
@@ -206,14 +220,25 @@ export async function loadContactLive(lang) {
 }
 
 export async function loadAllPortfolioData(lang) {
-  const [siteData, projects, journey, certificates, gallery, contact] = await Promise.all([
-    fetchSiteData(lang),
-    loadProjectsWithFallback(lang),
-    loadJourneyLive(lang),
-    loadCertificatesLive(lang),
-    loadGalleryLive(lang),
-    loadContactLive(lang),
-  ]);
+  const [baseSiteData, heroLive, projects, journey, certificates, gallery, contact] =
+    await Promise.all([
+      fetchSiteData(lang),
+      fetchHeroSettingsLive(lang),
+      loadProjectsWithFallback(lang),
+      loadJourneyLive(lang),
+      loadCertificatesLive(lang),
+      loadGalleryLive(lang),
+      loadContactLive(lang),
+    ]);
+
+  const siteData = {
+    ...baseSiteData,
+    hero: {
+      ...baseSiteData.hero,
+      headline: heroLive.headline || baseSiteData.hero.headline,
+      bio: heroLive.bio || baseSiteData.hero.bio,
+    },
+  };
 
   return {
     siteData,

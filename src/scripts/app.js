@@ -41,7 +41,6 @@ document.addEventListener('DOMContentLoaded', async function () {
   let bundle = await loadAllPortfolioData(activeLang);
 
   hydrateSiteContent(bundle.siteData);
-  await applyLiveHeroFromSupabase(activeLang);
 
   initThemeController();
   initMobileMenu();
@@ -70,19 +69,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 
   const spotlightApi = initCardOpticalSpotlight();
   const scrollSpyApi = initScrollSpy();
-
-  const fontsReady =
-    document.fonts && document.fonts.ready
-      ? Promise.race([
-          document.fonts.ready,
-          new Promise(function (resolve) {
-            setTimeout(resolve, 600);
-          }),
-        ])
-      : Promise.resolve();
-
-  await fontsReady;
-  const revealApi = initRevealAnimations();
+  initRevealAnimations();
   initAdminAuth();
 
   initLanguageController(async function (nextLang) {
@@ -90,7 +77,6 @@ document.addEventListener('DOMContentLoaded', async function () {
     bundle = await loadAllPortfolioData(nextLang);
 
     hydrateSiteContent(bundle.siteData);
-    await applyLiveHeroFromSupabase(nextLang);
 
     projectModalApi.updateUi(bundle.siteData.projectUi);
     certificateModalApi.updateUi(bundle.siteData.certificateUi);
@@ -101,9 +87,6 @@ document.addEventListener('DOMContentLoaded', async function () {
     contactApi.update(bundle.contact);
 
     scrollSpyApi.refresh();
-    if (revealApi && typeof revealApi.refreshReveals === 'function') {
-      revealApi.refreshReveals();
-    }
     if (spotlightApi && typeof spotlightApi.refreshCards === 'function') {
       spotlightApi.refreshCards();
     }
@@ -112,9 +95,6 @@ document.addEventListener('DOMContentLoaded', async function () {
   async function refreshProjectsLive() {
     const refreshedProjects = await loadProjectsWithFallback(activeLang);
     portfolioApi.update(refreshedProjects, bundle.siteData.projectUi);
-    if (revealApi && typeof revealApi.refreshReveals === 'function') {
-      revealApi.refreshReveals();
-    }
     if (spotlightApi && typeof spotlightApi.refreshCards === 'function') {
       spotlightApi.refreshCards();
     }
@@ -123,9 +103,6 @@ document.addEventListener('DOMContentLoaded', async function () {
   async function refreshJourneyLive() {
     const refreshedJourney = await loadJourneyLive(activeLang);
     journeyApi.update(refreshedJourney, bundle.siteData.journeyUi);
-    if (revealApi && typeof revealApi.refreshReveals === 'function') {
-      revealApi.refreshReveals();
-    }
     if (spotlightApi && typeof spotlightApi.refreshCards === 'function') {
       spotlightApi.refreshCards();
     }
@@ -134,9 +111,6 @@ document.addEventListener('DOMContentLoaded', async function () {
   async function refreshCertificatesLive() {
     const refreshedCerts = await loadCertificatesLive(activeLang);
     certificatesApi.update(refreshedCerts, bundle.siteData.certificateUi);
-    if (revealApi && typeof revealApi.refreshReveals === 'function') {
-      revealApi.refreshReveals();
-    }
     if (spotlightApi && typeof spotlightApi.refreshCards === 'function') {
       spotlightApi.refreshCards();
     }
@@ -145,15 +119,11 @@ document.addEventListener('DOMContentLoaded', async function () {
   async function refreshGalleryLive() {
     const refreshedGallery = await loadGalleryLive(activeLang);
     galleryApi.update(refreshedGallery, bundle.siteData.galleryUi);
-    if (revealApi && typeof revealApi.refreshReveals === 'function') {
-      revealApi.refreshReveals();
-    }
     if (spotlightApi && typeof spotlightApi.refreshCards === 'function') {
       spotlightApi.refreshCards();
     }
   }
 
-  // Auto-sync instan jika Save Changes diklik dari tab Studio Admin
   try {
     const liveSyncChannel = new BroadcastChannel('memarsx_live_sync');
     liveSyncChannel.addEventListener('message', async function (event) {
@@ -168,7 +138,6 @@ document.addEventListener('DOMContentLoaded', async function () {
     });
   } catch (e) {}
 
-  // Auto-sync real-time untuk semua pengunjung aktif via Supabase Realtime
   supabase
     .channel('public:site_settings')
     .on(
