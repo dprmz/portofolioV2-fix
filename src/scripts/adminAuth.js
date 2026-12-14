@@ -1,10 +1,7 @@
 import { supabase } from '/src/lib/supabase.js';
 
-const IDLE_TIMEOUT_MS = 15 * 60 * 1000; // 15 menit tidak ada aktivitas = auto logout
+const IDLE_TIMEOUT_MS = 15 * 60 * 1000;
 
-/**
- * Verifikasi sesi dan validitas token langsung ke server Supabase Auth
- */
 export async function getAdminSession() {
   const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
   if (sessionError || !sessionData.session) return null;
@@ -18,24 +15,14 @@ export async function getAdminSession() {
   return sessionData.session;
 }
 
-/**
- * Logout dari Studio Admin
- */
 export async function logoutAdmin() {
   await supabase.auth.signOut();
   try {
     sessionStorage.clear();
-  } catch (e) {
-    /* Ignore storage errors */
-  }
+  } catch (e) {}
   window.location.href = '/';
 }
 
-/**
- * Guard Keamanan di Halaman Admin:
- * 1. Auto-logout jika sesi berakhir / dicabut
- * 2. Auto-logout jika tidak ada aktivitas selama 15 menit
- */
 export function initAdminIdleGuard() {
   let idleTimer = null;
 
@@ -51,7 +38,6 @@ export function initAdminIdleGuard() {
     window.addEventListener(eventName, resetIdleTimer, { passive: true });
   });
 
-  // Pantau perubahan status auth secara real-time
   supabase.auth.onAuthStateChange(function (event, session) {
     if (event === 'SIGNED_OUT' || !session) {
       window.location.href = '/';
@@ -61,9 +47,6 @@ export function initAdminIdleGuard() {
   resetIdleTimer();
 }
 
-/**
- * Controller Modal Login di Halaman Utama (index.html)
- */
 export function initAdminAuth() {
   const triggerBtn = document.getElementById('admin-login-trigger');
   const backdrop = document.getElementById('admin-login-backdrop');
@@ -78,7 +61,21 @@ export function initAdminAuth() {
   const iconEyeHide = document.getElementById('admin-icon-eye-hide');
   const errorEl = document.getElementById('admin-login-error');
 
-  if (!triggerBtn || !backdrop) return;
+  if (!backdrop) return;
+
+  // Sembunyikan tombol trigger lama jika masih ada di DOM
+  if (triggerBtn) {
+    triggerBtn.classList.add('hidden');
+    triggerBtn.setAttribute('aria-hidden', 'true');
+  }
+
+  function setModalClosedState() {
+    backdrop.dataset.open = 'false';
+    backdrop.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  setModalClosedState();
 
   function setPasswordVisible(visible) {
     if (!passInput || !togglePassBtn) return;
@@ -133,14 +130,82 @@ export function initAdminAuth() {
   }
 
   function closeLoginModal() {
-    backdrop.dataset.open = 'false';
-    backdrop.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = '';
+    setModalClosedState();
     setPasswordVisible(false);
-    triggerBtn.focus();
   }
 
-  triggerBtn.addEventListener('click', openLoginModal);
+  // =========================================================================
+  // SECRET TRIGGER: Klik 5x pada teks copyright footer -> Notif -> Modal Login
+  // =========================================================================
+  function showStudioUnlockToast() {
+    let toast = document.getElementById('studio-cms-unlock-toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'studio-cms-unlock-toast';
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+      toast.className =
+        'fixed bottom-5 right-5 z-[60] inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-semibold border shadow-lg backdrop-blur-md transition-all duration-300 opacity-0 translate-y-2 pointer-events-none';
+      toast.style.background = 'var(--bg-surface, rgba(255, 255, 255, 0.9))';
+      toast.style.borderColor = 'var(--border-hairline)';
+      toast.style.color = 'var(--text-primary)';
+      document.body.appendChild(toast);
+    }
+
+    const isId = document.documentElement.lang === 'id';
+    toast.innerHTML = `<span style="color: var(--accent-primary);">✦</span><span>${
+      isId ? 'Membuka Login Studio CMS...' : 'Opening Studio CMS Login...'
+    }</span>`;
+
+    window.requestAnimationFrame(function () {
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+    });
+
+    window.setTimeout(function () {
+      toast.classList.remove('opacity-100', 'translate-y-0');
+      toast.classList.add('opacity-0', 'translate-y-2');
+    }, 1500);
+  }
+
+  let isUnlocking = false;
+  function triggerStudioLoginFlow() {
+    if (isUnlocking || backdrop.dataset.open === 'true') return;
+    isUnlocking = true;
+    showStudioUnlockToast();
+
+    window.setTimeout(async function () {
+      isUnlocking = false;
+      await openLoginModal();
+    }, 600);
+  }
+
+  const footerCopyEl =
+    document.getElementById('footer-copy') || document.querySelector('footer');
+  let footerClickCount = 0;
+  let footerClickTimer = null;
+
+  if (footerCopyEl) {
+    footerCopyEl.style.userSelect = 'none';
+    footerCopyEl.style.webkitUserSelect = 'none';
+    footerCopyEl.style.touchAction = 'manipulation';
+
+    footerCopyEl.addEventListener('click', function () {
+      footerClickCount += 1;
+      window.clearTimeout(footerClickTimer);
+
+      if (footerClickCount >= 5) {
+        footerClickCount = 0;
+        triggerStudioLoginFlow();
+        return;
+      }
+
+      footerClickTimer = window.setTimeout(function () {
+        footerClickCount = 0;
+      }, 1800);
+    });
+  }
+
   if (closeBtn) closeBtn.addEventListener('click', closeLoginModal);
   if (cancelBtn) cancelBtn.addEventListener('click', closeLoginModal);
 
@@ -153,6 +218,17 @@ export function initAdminAuth() {
   document.addEventListener('keydown', function (event) {
     if (event.key === 'Escape' && backdrop.dataset.open === 'true') {
       closeLoginModal();
+      return;
+    }
+
+    // Jalur cadangan keyboard: Ctrl + Shift + L (atau Cmd + Shift + L)
+    if (
+      (event.ctrlKey || event.metaKey) &&
+      event.shiftKey &&
+      String(event.key || '').toLowerCase() === 'l'
+    ) {
+      event.preventDefault();
+      triggerStudioLoginFlow();
     }
   });
 

@@ -43,34 +43,117 @@ export function notifyLiveSiteUpdate(section = 'all') {
 }
 
 /**
- * Deteksi sederhana apakah teks dominan Bahasa Indonesia ('id') atau Inggris ('en')
+ * Deteksi bahasa teks ('id' atau 'en') dengan skor kosakata & pola umum
  */
-function detectInputLanguage(text) {
-  const idMarkers =
-    /\b(yang|dan|untuk|dengan|pada|dalam|dari|ini|itu|adalah|sebagai|sistem|aplikasi|pengguna|berbasis|pemesanan|harian|pengelolaan|pengembangan|merancang|membangun|layanan|informasi|data|pelanggan|keuangan|laporan|tugas|akhir|kuliah|saya|membuat|makanan)\b/i;
-  return idMarkers.test(text) ? 'id' : 'en';
+export function detectInputLanguage(text) {
+  const clean = String(text || '').trim().toLowerCase();
+  if (!clean) return 'en';
+
+  const idWords = [
+    'yang', 'dan', 'untuk', 'dengan', 'pada', 'dalam', 'dari', 'ini', 'itu',
+    'adalah', 'sebagai', 'sistem', 'aplikasi', 'pengguna', 'berbasis', 'pemesanan',
+    'harian', 'pengelolaan', 'pengembangan', 'merancang', 'membangun', 'layanan',
+    'informasi', 'data', 'pelanggan', 'keuangan', 'laporan', 'tugas', 'akhir',
+    'kuliah', 'saya', 'membuat', 'makanan', 'lulus', 'magang', 'manajemen',
+    'informatika', 'perusahaan', 'kampus', 'sekarang', 'hingga', 'sampai',
+    'tahun', 'bulan', 'predikat', 'gelar', 'dukungan', 'pusat', 'panggilan',
+    'teknologi', 'jaringan', 'perangkat', 'keras', 'lunak', 'kerja', 'tim',
+  ];
+
+  const enWords = [
+    'the', 'and', 'for', 'with', 'in', 'on', 'of', 'to', 'from', 'is', 'are',
+    'was', 'were', 'as', 'graduated', 'graduation', 'intern', 'internship',
+    'management', 'informatics', 'computer', 'science', 'software', 'engineer',
+    'developer', 'present', 'current', 'university', 'college', 'ministry',
+    'defense', 'support', 'center', 'system', 'systems', 'building', 'built',
+    'using', 'experience', 'degree', 'honors', 'predicate',
+  ];
+
+  let idScore = 0;
+  let enScore = 0;
+
+  const tokens = clean.split(/[^a-z0-9]+/).filter(Boolean);
+  for (const token of tokens) {
+    if (idWords.includes(token)) idScore += 2;
+    if (enWords.includes(token)) enScore += 2;
+  }
+
+  // Penanda khusus frasa/singkatan Bahasa Indonesia
+  if (/\b(d3|d4|s1|s2|a\.md\.kom|okt|agu|sep|des|jan|feb|mar|mei|jun|jul|nov)\b/i.test(clean)) {
+    idScore += 2;
+  }
+
+  // Penanda khusus bahasa Inggris
+  if (/\b(b\.sc|m\.sc|bachelor|master|inc\.|ltd\.|co\.)\b/i.test(clean)) {
+    enScore += 2;
+  }
+
+  if (idScore > enScore) return 'id';
+  if (enScore > idScore) return 'en';
+  return 'id';
 }
 
+const translationCache = new Map();
+
 /**
- * Terjemahkan satu string teks dari sourceLang ke targetLang
+ * Terjemahkan satu string teks dari sourceLang ke targetLang dengan fallback aman
  */
 async function translateSingleText(text, sourceLang, targetLang) {
-  const clean = (text || '').trim();
+  const clean = String(text || '').trim();
   if (!clean || sourceLang === targetLang) return clean;
 
+  const cacheKey = `${sourceLang}->${targetLang}:${clean.toLowerCase()}`;
+  if (translationCache.has(cacheKey)) {
+    return translationCache.get(cacheKey);
+  }
+
+  // 1. Coba Google Translate GTX endpoint
   try {
     const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sourceLang}&tl=${targetLang}&dt=t&q=${encodeURIComponent(
       clean
     )}`;
     const res = await fetch(url);
-    if (!res.ok) return clean;
-    const json = await res.json();
-    if (Array.isArray(json) && Array.isArray(json[0])) {
-      return json[0].map((part) => (part && part[0] ? part[0] : '')).join('');
+    if (res.ok) {
+      const json = await res.json();
+      if (Array.isArray(json) && Array.isArray(json[0])) {
+        const result = json[0]
+          .map((part) => (part && part[0] ? part[0] : ''))
+          .join('')
+          .trim();
+        if (result && result.toLowerCase() !== clean.toLowerCase()) {
+          translationCache.set(cacheKey, result);
+          return result;
+        }
+      }
     }
   } catch (e) {
-    /* Jika offline atau gagal, gunakan teks asli sebagai fallback aman */
+    /* Lanjut ke fallback */
   }
+
+  // 2. Fallback ke MyMemory API jika Google gtx gagal / mengembalikan teks sama
+  try {
+    const mmUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(
+      clean
+    )}&langpair=${sourceLang}|${targetLang}`;
+    const mmRes = await fetch(mmUrl);
+    if (mmRes.ok) {
+      const mmJson = await mmRes.json();
+      const mmText = mmJson?.responseData?.translatedText;
+      if (
+        mmText &&
+        typeof mmText === 'string' &&
+        !mmText.toUpperCase().includes('MYMEMORY WARNING')
+      ) {
+        const trimmed = mmText.trim();
+        translationCache.set(cacheKey, trimmed);
+        return trimmed;
+      }
+    }
+  } catch (e) {
+    /* Gunakan teks asli jika semua provider gagal */
+  }
+
+  translationCache.set(cacheKey, clean);
   return clean;
 }
 
@@ -85,7 +168,13 @@ export async function buildBilingualPair(fields) {
 
   await Promise.all(
     keys.map(async (key) => {
-      const val = (fields[key] || '').trim();
+      const val = String(fields[key] || '').trim();
+      if (!val) {
+        enObj[key] = '';
+        idObj[key] = '';
+        return;
+      }
+
       const sourceLang = detectInputLanguage(val);
 
       if (sourceLang === 'id') {

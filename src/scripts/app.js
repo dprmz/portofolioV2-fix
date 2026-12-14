@@ -54,7 +54,11 @@ document.addEventListener('DOMContentLoaded', async function () {
     bundle.siteData.projectUi,
     projectModalApi.openProjectModal
   );
-  const journeyApi = initJourneySection(bundle.journey, bundle.siteData.journeyUi);
+  const journeyApi = initJourneySection(
+    bundle.journey,
+    bundle.siteData.journeyUi,
+    activeLang
+  );
   const certificatesApi = initCertificatesSection(
     bundle.certificates,
     bundle.siteData.certificateUi,
@@ -82,7 +86,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     projectModalApi.updateUi(bundle.siteData.projectUi);
     certificateModalApi.updateUi(bundle.siteData.certificateUi);
     portfolioApi.update(bundle.projects, bundle.siteData.projectUi);
-    journeyApi.update(bundle.journey, bundle.siteData.journeyUi);
+    journeyApi.update(bundle.journey, bundle.siteData.journeyUi, nextLang);
     certificatesApi.update(bundle.certificates, bundle.siteData.certificateUi, activeLang);
     galleryApi.update(bundle.gallery, bundle.siteData.galleryUi, activeLang);
     contactApi.update(bundle.contact);
@@ -94,7 +98,10 @@ document.addEventListener('DOMContentLoaded', async function () {
   });
 
   async function refreshProjectsLive() {
-    const refreshedProjects = await loadProjectsWithFallback(activeLang);
+    const [refreshedProjects] = await Promise.all([
+      loadProjectsWithFallback(activeLang),
+      applyLiveHeroFromSupabase(activeLang),
+    ]);
     portfolioApi.update(refreshedProjects, bundle.siteData.projectUi);
     if (spotlightApi && typeof spotlightApi.refreshCards === 'function') {
       spotlightApi.refreshCards();
@@ -102,15 +109,21 @@ document.addEventListener('DOMContentLoaded', async function () {
   }
 
   async function refreshJourneyLive() {
-    const refreshedJourney = await loadJourneyLive(activeLang);
-    journeyApi.update(refreshedJourney, bundle.siteData.journeyUi);
+    const [refreshedJourney] = await Promise.all([
+      loadJourneyLive(activeLang),
+      applyLiveHeroFromSupabase(activeLang),
+    ]);
+    journeyApi.update(refreshedJourney, bundle.siteData.journeyUi, activeLang);
     if (spotlightApi && typeof spotlightApi.refreshCards === 'function') {
       spotlightApi.refreshCards();
     }
   }
 
   async function refreshCertificatesLive() {
-    const refreshedCerts = await loadCertificatesLive(activeLang);
+    const [refreshedCerts] = await Promise.all([
+      loadCertificatesLive(activeLang),
+      applyLiveHeroFromSupabase(activeLang),
+    ]);
     certificatesApi.update(refreshedCerts, bundle.siteData.certificateUi, activeLang);
     if (spotlightApi && typeof spotlightApi.refreshCards === 'function') {
       spotlightApi.refreshCards();

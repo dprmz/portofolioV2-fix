@@ -1,6 +1,65 @@
 import { buildCertificateMedia } from './modals.js';
 
+const JOURNEY_TEXT_MAP = {
+  'has graduated and received cumlaude predicate': {
+    en: 'Has graduated and received Cumlaude predicate',
+    id: 'Telah lulus dan meraih predikat Cum Laude',
+  },
+  'telah lulus dan meraih predikat cum laude': {
+    en: 'Has graduated and received Cumlaude predicate',
+    id: 'Telah lulus dan meraih predikat Cum Laude',
+  },
+  'call center': {
+    en: 'CALL CENTER',
+    id: 'PUSAT PANGGILAN (CALL CENTER)',
+  },
+  'pusat panggilan (call center)': {
+    en: 'CALL CENTER',
+    id: 'PUSAT PANGGILAN (CALL CENTER)',
+  },
+  'it support': {
+    en: 'IT SUPPORT',
+    id: 'DUKUNGAN TI (IT SUPPORT)',
+  },
+  'dukungan ti (it support)': {
+    en: 'IT SUPPORT',
+    id: 'DUKUNGAN TI (IT SUPPORT)',
+  },
+  'tailwind css': {
+    en: 'Tailwind CSS',
+    id: 'Tailwind CSS (Kerangka Kerja UI)',
+  },
+  'tailwind css (kerangka kerja ui)': {
+    en: 'Tailwind CSS',
+    id: 'Tailwind CSS (Kerangka Kerja UI)',
+  },
+  'core capabilities & stack': {
+    en: 'Core Capabilities & Stack',
+    id: 'Kapabilitas Inti & Teknologi',
+  },
+  'kapabilitas inti & teknologi': {
+    en: 'Core Capabilities & Stack',
+    id: 'Kapabilitas Inti & Teknologi',
+  },
+};
+
+function resolveJourneyText(rawText, lang) {
+  const cleaned = String(rawText || '').trim();
+  if (!cleaned) return '';
+  const mapped = JOURNEY_TEXT_MAP[cleaned.toLowerCase()];
+  if (mapped) {
+    return lang === 'id' ? mapped.id : mapped.en;
+  }
+  return cleaned;
+}
+
 export function hydrateSiteContent(data) {
+  const activeLang =
+    (data && data.lang) ||
+    document.documentElement.lang ||
+    (typeof localStorage !== 'undefined' && localStorage.getItem('memarsx_lang')) ||
+    'en';
+
   const brandSymbol = document.getElementById('brand-symbol');
   const brandName = document.getElementById('brand-name');
   const brandTag = document.getElementById('brand-tag');
@@ -42,6 +101,8 @@ export function hydrateSiteContent(data) {
   const bio = document.getElementById('hero-bio');
   const cta = document.getElementById('hero-cta');
   const ctaLabel = document.getElementById('hero-cta-label');
+  const cvLink = document.getElementById('hero-cv-link');
+  const cvLabel = document.getElementById('hero-cv-label');
   const portraitImg = document.getElementById('hero-portrait-img');
   const portraitFallback = document.getElementById('hero-portrait-fallback');
 
@@ -50,6 +111,18 @@ export function hydrateSiteContent(data) {
   if (bio) bio.textContent = data.hero.bio;
   if (cta) cta.href = data.hero.cta.href;
   if (ctaLabel) ctaLabel.textContent = data.hero.cta.label;
+
+  const resolvedCvLabel =
+    (data.hero && data.hero.cvLabel) ||
+    (data.contact && data.contact.cvLabel) ||
+    (activeLang === 'id' ? 'Unduh CV' : 'Download CV');
+  const resolvedCvUrl =
+    (data.hero && data.hero.cvUrl) ||
+    (data.contact && data.contact.cvUrl) ||
+    '';
+
+  if (cvLabel) cvLabel.textContent = resolvedCvLabel;
+  if (cvLink && resolvedCvUrl) cvLink.href = resolvedCvUrl;
 
   if (portraitImg) {
     portraitImg.src = data.hero.portraitUrl || (data.hero.portrait && data.hero.portrait.src) || '';
@@ -108,8 +181,12 @@ export function hydrateSiteContent(data) {
 
     if (projectsHeading) projectsHeading.textContent = data.sections.projectsTitle;
     if (journeyHeading) journeyHeading.textContent = data.sections.journeyTitle;
-    if (journeySubtitle) journeySubtitle.textContent = data.sections.journeySubtitle;
-    if (capHeading) capHeading.textContent = data.sections.capabilitiesHeading;
+    if (journeySubtitle) {
+      journeySubtitle.textContent = resolveJourneyText(data.sections.journeySubtitle, activeLang);
+    }
+    if (capHeading) {
+      capHeading.textContent = resolveJourneyText(data.sections.capabilitiesHeading, activeLang);
+    }
     if (certHeading) certHeading.textContent = data.sections.certificatesTitle;
     if (certSubtitle) certSubtitle.textContent = data.sections.certificatesSubtitle;
     if (certHint) certHint.textContent = data.sections.certificatesHint;
@@ -425,13 +502,23 @@ export function initPortfolioSection(initialProjects, initialUi, onSelectProject
   };
 }
 
-export function initJourneySection(initialJourney, initialUi) {
+export function initJourneySection(initialJourney, initialUi, initialLang) {
   const timelineEl = document.getElementById('journey-timeline');
   const capEl = document.getElementById('journey-capabilities');
+  let currentLang = initialLang || document.documentElement.lang || 'en';
   let activeCurveDrawer = null;
 
-  function render(journey, journeyUi) {
-    const ui = journeyUi || { stepPrefix: 'STEP 0' };
+  function render(journey, journeyUi, nextLang) {
+    if (nextLang === 'en' || nextLang === 'id') {
+      currentLang = nextLang;
+    } else if (document.documentElement.lang === 'id' || document.documentElement.lang === 'en') {
+      currentLang = document.documentElement.lang;
+    }
+
+    const activeJourney = journey || { timeline: [], capabilities: [] };
+    const ui = journeyUi || {
+      stepPrefix: currentLang === 'id' ? 'TAHAP 0' : 'STEP 0',
+    };
 
     if (timelineEl) {
       const alreadyVisible = timelineEl.classList.contains('is-visible');
@@ -498,10 +585,15 @@ export function initJourneySection(initialJourney, initialUi) {
 
       const desktopBadges = [];
 
-      journey.timeline.forEach(function (item, idx) {
+      (activeJourney.timeline || []).forEach(function (item, idx) {
         const isRight = idx % 2 === 1;
         const badgeDelay = idx * 240 + 'ms';
         const cardDelay = idx * 240 + 90 + 'ms';
+
+        const displayPeriod = resolveJourneyText(item.period, currentLang);
+        const displayOrg = resolveJourneyText(item.organization, currentLang);
+        const displayRole = resolveJourneyText(item.role, currentLang);
+        const displaySummary = resolveJourneyText(item.summary, currentLang);
 
         const stepRow = document.createElement('div');
         stepRow.className =
@@ -544,7 +636,7 @@ export function initJourneySection(initialJourney, initialUi) {
         const period = document.createElement('span');
         period.className = 'text-xs font-semibold tabular-nums';
         period.style.color = 'var(--accent-primary)';
-        period.textContent = item.period;
+        period.textContent = displayPeriod;
 
         const stepTag = document.createElement('span');
         stepTag.className = 'text-[11px] font-mono tabular-nums hidden md:inline';
@@ -557,17 +649,17 @@ export function initJourneySection(initialJourney, initialUi) {
         const org = document.createElement('h3');
         org.className = 'text-base sm:text-lg font-bold tracking-tight';
         org.style.color = 'var(--text-primary)';
-        org.textContent = item.organization;
+        org.textContent = displayOrg;
 
         const role = document.createElement('p');
         role.className = 'text-xs sm:text-sm font-medium italic mt-0.5 mb-2.5';
         role.style.color = 'var(--text-secondary)';
-        role.textContent = item.role;
+        role.textContent = displayRole;
 
         const summary = document.createElement('p');
         summary.className = 'text-sm leading-relaxed';
         summary.style.color = 'var(--text-secondary)';
-        summary.textContent = item.summary;
+        summary.textContent = displaySummary;
 
         card.appendChild(topMeta);
         card.appendChild(org);
@@ -640,9 +732,9 @@ export function initJourneySection(initialJourney, initialUi) {
 
     if (capEl) {
       capEl.innerHTML = '';
-      journey.capabilities.forEach(function (group, idx) {
+      (activeJourney.capabilities || []).forEach(function (group, idx) {
         const revealWrap = document.createElement('div');
-        revealWrap.className = 'capability-reveal flex';
+        revealWrap.className = 'capability-reveal shrink-0 w-[270px] sm:w-[300px] md:w-[320px] flex';
         revealWrap.style.transitionDelay = idx * 160 + 'ms';
 
         const card = document.createElement('div');
@@ -651,13 +743,13 @@ export function initJourneySection(initialJourney, initialUi) {
         const heading = document.createElement('h4');
         heading.className = 'text-sm font-bold tracking-tight mb-3';
         heading.style.color = 'var(--text-primary)';
-        heading.textContent = group.group;
+        heading.textContent = resolveJourneyText(group.group, currentLang);
 
         const list = document.createElement('ul');
         list.className = 'space-y-1.5 text-xs sm:text-sm';
         list.style.color = 'var(--text-secondary)';
 
-        group.items.forEach(function (skill) {
+        (group.items || []).forEach(function (skill) {
           const li = document.createElement('li');
           li.className = 'flex items-baseline gap-2';
           const mark = document.createElement('span');
@@ -665,7 +757,7 @@ export function initJourneySection(initialJourney, initialUi) {
           mark.style.color = 'var(--accent-primary)';
           mark.textContent = '·';
           const label = document.createElement('span');
-          label.textContent = skill;
+          label.textContent = resolveJourneyText(skill, currentLang);
           li.appendChild(mark);
           li.appendChild(label);
           list.appendChild(li);
@@ -676,6 +768,7 @@ export function initJourneySection(initialJourney, initialUi) {
         revealWrap.appendChild(card);
         capEl.appendChild(revealWrap);
       });
+      bindSliderArrows(capEl, null, null);
     }
   }
 
@@ -685,11 +778,88 @@ export function initJourneySection(initialJourney, initialUi) {
     });
   });
 
-  render(initialJourney, initialUi);
+  render(initialJourney, initialUi, currentLang);
 
   return {
     update: render,
   };
+}
+
+function bindSliderArrows(trackEl, prevBtn, nextBtn) {
+  if (!trackEl) return;
+
+  function getStepWidth() {
+    const firstSlide = trackEl.firstElementChild;
+    if (!firstSlide) return 340;
+    const gap = parseFloat(window.getComputedStyle(trackEl).gap) || 20;
+    return firstSlide.getBoundingClientRect().width + gap;
+  }
+
+  if (prevBtn && !prevBtn.dataset.sliderBound) {
+    prevBtn.dataset.sliderBound = 'true';
+    prevBtn.addEventListener('click', function () {
+      trackEl.scrollBy({ left: -getStepWidth(), behavior: 'smooth' });
+    });
+  }
+
+  if (nextBtn && !nextBtn.dataset.sliderBound) {
+    nextBtn.dataset.sliderBound = 'true';
+    nextBtn.addEventListener('click', function () {
+      trackEl.scrollBy({ left: getStepWidth(), behavior: 'smooth' });
+    });
+  }
+
+  if (!trackEl.dataset.dragBound) {
+    trackEl.dataset.dragBound = 'true';
+    let isDragging = false;
+    let hasDragged = false;
+    let startX = 0;
+    let startScrollLeft = 0;
+
+    trackEl.addEventListener('pointerdown', function (event) {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      if (event.pointerType === 'touch') return;
+
+      isDragging = true;
+      hasDragged = false;
+      startX = event.clientX;
+      startScrollLeft = trackEl.scrollLeft;
+      trackEl.style.scrollBehavior = 'auto';
+      trackEl.style.scrollSnapType = 'none';
+    });
+
+    window.addEventListener('pointermove', function (event) {
+      if (!isDragging) return;
+      const dx = event.clientX - startX;
+      if (Math.abs(dx) > 5) {
+        hasDragged = true;
+      }
+      if (hasDragged) {
+        trackEl.scrollLeft = startScrollLeft - dx;
+      }
+    });
+
+    function endDrag() {
+      if (!isDragging) return;
+      isDragging = false;
+      trackEl.style.scrollBehavior = 'smooth';
+      trackEl.style.scrollSnapType = '';
+
+      if (hasDragged) {
+        const preventClickOnce = function (clickEvent) {
+          clickEvent.preventDefault();
+          clickEvent.stopPropagation();
+        };
+        trackEl.addEventListener('click', preventClickOnce, { capture: true, once: true });
+        window.setTimeout(function () {
+          trackEl.removeEventListener('click', preventClickOnce, { capture: true });
+        }, 40);
+      }
+    }
+
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+  }
 }
 
 const GALLERY_TEXT_MAP = {
@@ -763,6 +933,8 @@ function resolveGalleryText(rawText, lang) {
 
 export function initGallerySection(initialItems, initialUi, onSelectFrame, initialLang) {
   const grid = document.getElementById('gallery-grid');
+  const prevBtn = document.getElementById('gallery-prev-btn');
+  const nextBtn = document.getElementById('gallery-next-btn');
   if (!grid) return { update: function () {} };
 
   let currentItems = initialItems || [];
@@ -795,7 +967,8 @@ export function initGallerySection(initialItems, initialUi, onSelectFrame, initi
       };
 
       const revealWrap = document.createElement('div');
-      revealWrap.className = 'gallery-reveal';
+      revealWrap.className =
+        'gallery-reveal shrink-0 snap-start w-[78%] sm:w-[320px] md:w-[350px] lg:w-[370px]';
       revealWrap.style.transitionDelay = idx * 150 + 'ms';
 
       const card = document.createElement('figure');
@@ -875,6 +1048,8 @@ export function initGallerySection(initialItems, initialUi, onSelectFrame, initi
       revealWrap.appendChild(card);
       grid.appendChild(revealWrap);
     });
+
+    bindSliderArrows(grid, prevBtn, nextBtn);
   }
 
   render(currentItems, currentUi, currentLang);
@@ -895,6 +1070,8 @@ export function initContactSection(initialContact) {
   const whatsappNumberEl = document.getElementById('contact-whatsapp-number');
   const cvLinkEl = document.getElementById('contact-cv-link');
   const cvLabelEl = document.getElementById('contact-cv-label');
+  const heroCvLinkEl = document.getElementById('hero-cv-link');
+  const heroCvLabelEl = document.getElementById('hero-cv-label');
   const copyBtn = document.getElementById('contact-copy-btn');
   const copyLabelEl = document.getElementById('contact-copy-label');
   const copyToast = document.getElementById('contact-copy-toast');
@@ -913,6 +1090,8 @@ export function initContactSection(initialContact) {
     if (copyToast && contact.copiedToast) copyToast.textContent = contact.copiedToast;
     if (cvLinkEl && contact.cvUrl) cvLinkEl.href = contact.cvUrl;
     if (cvLabelEl && contact.cvLabel) cvLabelEl.textContent = contact.cvLabel;
+    if (heroCvLinkEl && contact.cvUrl) heroCvLinkEl.href = contact.cvUrl;
+    if (heroCvLabelEl && contact.cvLabel) heroCvLabelEl.textContent = contact.cvLabel;
 
     if (contact.whatsapp && whatsappLinkEl) {
       whatsappLinkEl.href = contact.whatsapp.href;
@@ -1041,6 +1220,8 @@ function resolveDriveCertificateDescription(cert, lang) {
 
 export function initCertificatesSection(initialCertificates, initialUi, initialLang) {
   const grid = document.getElementById('certificates-grid');
+  const prevBtn = document.getElementById('certificates-prev-btn');
+  const nextBtn = document.getElementById('certificates-next-btn');
   if (!grid) return { update: function () {} };
 
   let currentCertificates = initialCertificates || [];
@@ -1058,7 +1239,8 @@ export function initCertificatesSection(initialCertificates, initialUi, initialL
 
     (currentCertificates || []).forEach(function (cert, idx) {
       const revealWrap = document.createElement('div');
-      revealWrap.className = 'certificate-reveal flex';
+      revealWrap.className =
+        'certificate-reveal shrink-0 snap-start w-[86%] sm:w-[380px] md:w-[430px] lg:w-[460px] flex';
       revealWrap.style.transitionDelay = idx * 150 + 'ms';
 
       const card = document.createElement('article');
@@ -1114,6 +1296,8 @@ export function initCertificatesSection(initialCertificates, initialUi, initialL
       revealWrap.appendChild(card);
       grid.appendChild(revealWrap);
     });
+
+    bindSliderArrows(grid, prevBtn, nextBtn);
   }
 
   render(currentCertificates, initialUi, currentLang);
