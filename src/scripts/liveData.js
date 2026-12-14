@@ -15,8 +15,12 @@ export async function applyLiveHeroFromSupabase(lang) {
     if (!error && row) {
       const headlineEl = document.getElementById('hero-headline');
       const bioEl = document.getElementById('hero-bio');
-      if (headlineEl && row.hero_headline) headlineEl.textContent = row.hero_headline;
-      if (bioEl && row.hero_bio) bioEl.textContent = row.hero_bio;
+      if (headlineEl && row.hero_headline && headlineEl.textContent !== row.hero_headline) {
+        headlineEl.textContent = row.hero_headline;
+      }
+      if (bioEl && row.hero_bio && bioEl.textContent !== row.hero_bio) {
+        bioEl.textContent = row.hero_bio;
+      }
     }
   } catch (e) {}
 }
