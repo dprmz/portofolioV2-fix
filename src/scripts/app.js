@@ -1,237 +1,234 @@
 import { supabase } from '/src/lib/supabase.js';
-import { currentLanguage } from '/src/data/siteData.js';
 import {
-  applyLiveHeroFromSupabase,
-  loadProjectsWithFallback,
-  loadJourneyLive,
-  loadCertificatesLive,
-  loadGalleryLive,
-  loadAllPortfolioData,
-} from '/src/scripts/liveData.js';
-import { mountAppModals } from '/src/scripts/modalsMarkup.js';
-import { initThemeController } from '/src/scripts/theme.js';
-import {
-  initMobileMenu,
-  initScrollSpy,
-  initLanguageController,
-} from '/src/scripts/navigation.js';
-import {
-  initRevealAnimations,
-  initCardOpticalSpotlight,
-} from '/src/scripts/effects.js';
-import {
-  initProjectModal,
-  initCertificateModal,
-  initReaderModal,
-} from '/src/scripts/modals.js';
-import {
-  hydrateSiteContent,
-  initPortfolioSection,
-  initJourneySection,
-  initCertificatesSection,
-  initGallerySection,
-  initContactSection,
-} from '/src/scripts/sections.js';
-import { initAdminAuth } from '/src/scripts/adminAuth.js';
+  fetchSiteData,
+  fetchContact,
+} from '/src/data/siteData.js';
 
-document.addEventListener('DOMContentLoaded', async function () {
-  mountAppModals();
+export async function applyLiveHeroFromSupabase(lang) {
+  const headlineEl = document.getElementById('hero-headline');
+  const bioEl = document.getElementById('hero-bio');
 
-  let activeLang = currentLanguage;
-  let bundle = await loadAllPortfolioData(activeLang);
-
-  hydrateSiteContent(bundle.siteData);
-  await applyLiveHeroFromSupabase(activeLang);
-
-  initThemeController();
-  initMobileMenu();
-
-  const projectModalApi = initProjectModal(bundle.siteData.projectUi);
-  const certificateModalApi = initCertificateModal(bundle.siteData.certificateUi);
-  const readerModalApi = initReaderModal();
-
-  const portfolioApi = initPortfolioSection(
-    bundle.projects,
-    bundle.siteData.projectUi,
-    projectModalApi.openProjectModal
-  );
-  const journeyApi = initJourneySection(bundle.journey, bundle.siteData.journeyUi);
-  const certificatesApi = initCertificatesSection(
-    bundle.certificates,
-    bundle.siteData.certificateUi,
-    certificateModalApi.openCertificateModal
-  );
-  const galleryApi = initGallerySection(
-    bundle.gallery,
-    bundle.siteData.galleryUi,
-    readerModalApi.openGalleryLightbox
-  );
-  const contactApi = initContactSection(bundle.contact);
-
-  const spotlightApi = initCardOpticalSpotlight();
-  const scrollSpyApi = initScrollSpy();
-
-  const fontsReady =
-    document.fonts && document.fonts.ready
-      ? Promise.race([
-          document.fonts.ready,
-          new Promise(function (resolve) {
-            setTimeout(resolve, 600);
-          }),
-        ])
-      : Promise.resolve();
-
-  await fontsReady;
-  const revealApi = initRevealAnimations();
-  initAdminAuth();
-
-  initLanguageController(async function (nextLang) {
-    activeLang = nextLang;
-    bundle = await loadAllPortfolioData(nextLang);
-
-    hydrateSiteContent(bundle.siteData);
-    await applyLiveHeroFromSupabase(nextLang);
-
-    projectModalApi.updateUi(bundle.siteData.projectUi);
-    certificateModalApi.updateUi(bundle.siteData.certificateUi);
-    portfolioApi.update(bundle.projects, bundle.siteData.projectUi);
-    journeyApi.update(bundle.journey, bundle.siteData.journeyUi);
-    certificatesApi.update(bundle.certificates, bundle.siteData.certificateUi);
-    galleryApi.update(bundle.gallery, bundle.siteData.galleryUi);
-    contactApi.update(bundle.contact);
-
-    scrollSpyApi.refresh();
-    if (revealApi && typeof revealApi.refreshReveals === 'function') {
-      revealApi.refreshReveals();
-    }
-    if (spotlightApi && typeof spotlightApi.refreshCards === 'function') {
-      spotlightApi.refreshCards();
-    }
-  });
-
-  async function refreshProjectsLive() {
-    const refreshedProjects = await loadProjectsWithFallback(activeLang);
-    portfolioApi.update(refreshedProjects, bundle.siteData.projectUi);
-    if (revealApi && typeof revealApi.refreshReveals === 'function') {
-      revealApi.refreshReveals();
-    }
-    if (spotlightApi && typeof spotlightApi.refreshCards === 'function') {
-      spotlightApi.refreshCards();
-    }
-  }
-
-  async function refreshJourneyLive() {
-    const refreshedJourney = await loadJourneyLive(activeLang);
-    journeyApi.update(refreshedJourney, bundle.siteData.journeyUi);
-    if (revealApi && typeof revealApi.refreshReveals === 'function') {
-      revealApi.refreshReveals();
-    }
-    if (spotlightApi && typeof spotlightApi.refreshCards === 'function') {
-      spotlightApi.refreshCards();
-    }
-  }
-
-  async function refreshCertificatesLive() {
-    const refreshedCerts = await loadCertificatesLive(activeLang);
-    certificatesApi.update(refreshedCerts, bundle.siteData.certificateUi);
-    if (revealApi && typeof revealApi.refreshReveals === 'function') {
-      revealApi.refreshReveals();
-    }
-    if (spotlightApi && typeof spotlightApi.refreshCards === 'function') {
-      spotlightApi.refreshCards();
-    }
-  }
-
-  async function refreshGalleryLive() {
-    const refreshedGallery = await loadGalleryLive(activeLang);
-    galleryApi.update(refreshedGallery, bundle.siteData.galleryUi);
-    if (revealApi && typeof revealApi.refreshReveals === 'function') {
-      revealApi.refreshReveals();
-    }
-    if (spotlightApi && typeof spotlightApi.refreshCards === 'function') {
-      spotlightApi.refreshCards();
-    }
-  }
-
-  // Auto-sync instan jika Save Changes diklik dari tab Studio Admin
   try {
-    const liveSyncChannel = new BroadcastChannel('memarsx_live_sync');
-    liveSyncChannel.addEventListener('message', async function (event) {
-      if (event.data && event.data.type === 'STUDIO_UPDATED') {
-        const section = event.data.section;
-        if (!section || section === 'hero') await applyLiveHeroFromSupabase(activeLang);
-        if (!section || section === 'projects') await refreshProjectsLive();
-        if (!section || section === 'journey') await refreshJourneyLive();
-        if (!section || section === 'certificates') await refreshCertificatesLive();
-        if (!section || section === 'gallery') await refreshGalleryLive();
+    const { data: row, error } = await supabase
+      .from('site_settings')
+      .select('hero_headline, hero_bio')
+      .eq('lang', lang)
+      .maybeSingle();
+
+    if (!error && row) {
+      if (headlineEl && row.hero_headline && headlineEl.textContent !== row.hero_headline) {
+        headlineEl.textContent = row.hero_headline;
       }
-    });
+      if (bioEl && row.hero_bio && bioEl.textContent !== row.hero_bio) {
+        bioEl.textContent = row.hero_bio;
+      }
+    }
+  } catch (e) {} finally {
+    if (headlineEl) headlineEl.style.opacity = '1';
+    if (bioEl) bioEl.style.opacity = '1';
+  }
+}
+
+export async function loadProjectsWithFallback(lang) {
+  try {
+    const { data: rows, error } = await supabase
+      .from('projects')
+      .select('*')
+      .eq('lang', lang)
+      .order('created_at', { ascending: false });
+
+    if (!error && Array.isArray(rows)) {
+      return rows.map((r) => ({
+        id: r.id,
+        year: r.year,
+        categoryKey: r.category_key,
+        category: r.category,
+        role: r.role || '',
+        title: r.title,
+        summary: r.summary,
+        overview: r.overview,
+        thumbnail: r.thumbnail || '',
+        stack: Array.isArray(r.stack) ? r.stack : [],
+        demoUrl: r.demo_url || '',
+        sourceUrl: r.source_url || '',
+      }));
+    }
+  } catch (e) {}
+  return [];
+}
+
+export async function loadJourneyLive(lang) {
+  try {
+    const [msRes, capRes] = await Promise.all([
+      supabase
+        .from('journey_items')
+        .select('*')
+        .eq('lang', lang)
+        .order('start_date', { ascending: false })
+        .order('created_at', { ascending: false }),
+      supabase
+        .from('journey_capabilities')
+        .select('*')
+        .eq('lang', lang)
+        .order('created_at', { ascending: true }),
+    ]);
+
+    const timeline = Array.isArray(msRes.data)
+      ? msRes.data.map((m) => ({
+          organization: m.organization || '',
+          role: m.title || '',
+          period: m.period || '',
+          summary: m.description || '',
+        }))
+      : [];
+
+    const capabilities = Array.isArray(capRes.data)
+      ? capRes.data.map((c) => ({
+          group: c.title || '',
+          items: Array.isArray(c.tags) ? c.tags : [],
+        }))
+      : [];
+
+    return { timeline, capabilities };
+  } catch (e) {
+    return { timeline: [], capabilities: [] };
+  }
+}
+
+export async function loadCertificatesLive(lang) {
+  try {
+    const { data: rows, error } = await supabase
+      .from('certificates')
+      .select('*')
+      .eq('lang', lang)
+      .order('created_at', { ascending: false });
+
+    if (!error && Array.isArray(rows)) {
+      return rows.map((c) => ({
+        id: c.id,
+        title: c.title || '',
+        description: c.description || '',
+        imageUrl: c.image_url || '',
+        driveUrl: c.drive_url || '',
+      }));
+    }
+  } catch (e) {}
+  return [];
+}
+
+export async function loadGalleryLive(lang) {
+  try {
+    const { data: rows, error } = await supabase
+      .from('gallery')
+      .select('*')
+      .eq('lang', lang);
+
+    if (!error && Array.isArray(rows)) {
+      return rows.map((g) => ({
+        id: g.id,
+        title: g.title || '',
+        caption: g.caption || '',
+        imageUrl: g.image_url || g.image || '',
+      }));
+    }
+  } catch (e) {}
+  return [];
+}
+
+function getDefaultGreetingMessage(lang) {
+  if (lang === 'id') {
+    return 'Halo Adi, saya melihat portofolio Me.marsx Studio Anda dan ingin berdiskusi!';
+  }
+  return 'Hi Adi, I visited your Me.marsx Studio portfolio and would love to connect!';
+}
+
+function buildWhatsappConfig(rawWa, fallbackWa, lang) {
+  const defaultMsg = getDefaultGreetingMessage(lang);
+  const trimmed = String(rawWa || '').trim();
+
+  if (!trimmed) {
+    if (!fallbackWa) return null;
+    const baseHref = (fallbackWa.href || '').split('?')[0];
+    return {
+      ...fallbackWa,
+      href: baseHref ? `${baseHref}?text=${encodeURIComponent(defaultMsg)}` : fallbackWa.href,
+    };
+  }
+
+  const cleanSource = /^https?:\/\//i.test(trimmed) ? trimmed.split('?')[0] : trimmed;
+  const digits = cleanSource.replace(/\D/g, '');
+
+  const display =
+    !trimmed.startsWith('http') && digits
+      ? trimmed.startsWith('+')
+        ? trimmed
+        : '+' + trimmed
+      : (fallbackWa && fallbackWa.display) || (digits ? '+' + digits : trimmed);
+
+  return {
+    href: digits
+      ? `https://wa.me/${digits}?text=${encodeURIComponent(defaultMsg)}`
+      : (fallbackWa && fallbackWa.href) || '#',
+    label: (fallbackWa && fallbackWa.label) || 'WhatsApp',
+    display,
+  };
+}
+
+export async function loadContactLive(lang) {
+  const fallback = await fetchContact(lang);
+  try {
+    const { data: row, error } = await supabase
+      .from('site_settings')
+      .select('contact_callout, contact_email, contact_whatsapp, contact_cv_url, contact_links')
+      .eq('lang', lang)
+      .maybeSingle();
+
+    if (!error && row) {
+      const hasCustomData =
+        row.contact_callout ||
+        row.contact_email ||
+        row.contact_whatsapp ||
+        row.contact_cv_url ||
+        (Array.isArray(row.contact_links) && row.contact_links.length > 0);
+
+      if (hasCustomData) {
+        return {
+          ...fallback,
+          callout: row.contact_callout || fallback.callout,
+          email: row.contact_email || fallback.email,
+          whatsapp: buildWhatsappConfig(row.contact_whatsapp, fallback.whatsapp, lang),
+          cvUrl: row.contact_cv_url || fallback.cvUrl,
+          links:
+            Array.isArray(row.contact_links) && row.contact_links.length > 0
+              ? row.contact_links
+              : fallback.links,
+        };
+      }
+    }
   } catch (e) {}
 
-  // Auto-sync real-time untuk semua pengunjung aktif via Supabase Realtime
-  supabase
-    .channel('public:site_settings')
-    .on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: 'site_settings' },
-      async function () {
-        await applyLiveHeroFromSupabase(activeLang);
-      }
-    )
-    .subscribe();
+  return {
+    ...fallback,
+    whatsapp: buildWhatsappConfig('', fallback.whatsapp, lang),
+  };
+}
 
-  supabase
-    .channel('public:projects')
-    .on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: 'projects' },
-      async function () {
-        await refreshProjectsLive();
-      }
-    )
-    .subscribe();
+export async function loadAllPortfolioData(lang) {
+  const [siteData, projects, journey, certificates, gallery, contact] = await Promise.all([
+    fetchSiteData(lang),
+    loadProjectsWithFallback(lang),
+    loadJourneyLive(lang),
+    loadCertificatesLive(lang),
+    loadGalleryLive(lang),
+    loadContactLive(lang),
+  ]);
 
-  supabase
-    .channel('public:journey_items')
-    .on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: 'journey_items' },
-      async function () {
-        await refreshJourneyLive();
-      }
-    )
-    .subscribe();
-
-  supabase
-    .channel('public:journey_capabilities')
-    .on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: 'journey_capabilities' },
-      async function () {
-        await refreshJourneyLive();
-      }
-    )
-    .subscribe();
-
-  supabase
-    .channel('public:certificates')
-    .on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: 'certificates' },
-      async function () {
-        await refreshCertificatesLive();
-      }
-    )
-    .subscribe();
-
-  supabase
-    .channel('public:gallery')
-    .on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: 'gallery' },
-      async function () {
-        await refreshGalleryLive();
-      }
-    )
-    .subscribe();
-});
+  return {
+    siteData,
+    projects,
+    journey,
+    certificates,
+    gallery,
+    contact,
+  };
+}
