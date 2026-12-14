@@ -1,6 +1,16 @@
 const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/#*';
 const DEFAULT_ROLE_TEXT = 'FULL STACK DEVELOPER & WEB DEVELOPER';
 
+function waitForFontsReady(timeoutMs = 1200) {
+  if (!document.fonts || !document.fonts.ready) {
+    return Promise.resolve();
+  }
+  return Promise.race([
+    document.fonts.ready.catch(() => {}),
+    new Promise((resolve) => window.setTimeout(resolve, timeoutMs)),
+  ]);
+}
+
 export function scrambleElementOnce(el, options = {}) {
   if (!el) return;
 
@@ -25,11 +35,13 @@ export function scrambleElementOnce(el, options = {}) {
     return;
   }
 
-  // Kunci dimensi & cegah reflow yang bikin elemen di bawahnya ikut bergetar
   const rect = el.getBoundingClientRect();
   const prevMinWidth = el.style.minWidth;
   const prevMinHeight = el.style.minHeight;
-  const prevFontVariant = el.style.fontVariantNumeric;
+  const prevFontFamily = el.style.fontFamily;
+
+  el.style.fontFamily =
+    "'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
 
   if (rect.width > 0) {
     el.style.minWidth = `${Math.ceil(rect.width)}px`;
@@ -37,7 +49,6 @@ export function scrambleElementOnce(el, options = {}) {
   if (rect.height > 0) {
     el.style.minHeight = `${Math.ceil(rect.height)}px`;
   }
-  el.style.fontVariantNumeric = 'tabular-nums';
 
   const duration = typeof options.duration === 'number' ? options.duration : 1350;
   const tickIntervalMs = typeof options.tickMs === 'number' ? options.tickMs : 55;
@@ -45,7 +56,7 @@ export function scrambleElementOnce(el, options = {}) {
   const len = rawText.length;
 
   let lastTickTime = 0;
-  let currentScrambled = Array.from(rawText, (ch) =>
+  const currentScrambled = Array.from(rawText, (ch) =>
     ch === ' ' || ch === '&' || ch === '•' || ch === '-' || ch === '/' ? ch : ch
   );
 
@@ -59,7 +70,6 @@ export function scrambleElementOnce(el, options = {}) {
     const easedProgress = easeOutCubic(rawProgress);
     const lockedCount = Math.floor(easedProgress * len);
 
-    // Update karakter acak pada interval lebih tenang (bukan tiap 16ms) agar lebih smooth & perlahan
     if (now - lastTickTime >= tickIntervalMs || rawProgress >= 1) {
       lastTickTime = now;
 
@@ -88,10 +98,9 @@ export function scrambleElementOnce(el, options = {}) {
       el._scrambleRafId = null;
       el.textContent = rawText;
 
-      // Kembalikan style inline setelah animasi selesai
       el.style.minWidth = prevMinWidth;
       el.style.minHeight = prevMinHeight;
-      el.style.fontVariantNumeric = prevFontVariant;
+      el.style.fontFamily = prevFontFamily;
     }
   }
 
@@ -113,6 +122,7 @@ export function initRoleScrambleController(customSelector) {
     }
 
     const byId =
+      document.getElementById('hero-headline') ||
       document.getElementById('hero-role-scramble') ||
       document.getElementById('hero-role') ||
       document.getElementById('hero-subtitle') ||
@@ -146,8 +156,9 @@ export function initRoleScrambleController(customSelector) {
   }
 
   let hasInitialScrambled = false;
+  let isStarting = false;
 
-  function runScramble(force = false) {
+  async function runScramble(force = false) {
     const targetEl = findTargetElement();
     if (!targetEl) return false;
 
@@ -161,8 +172,15 @@ export function initRoleScrambleController(customSelector) {
       return true;
     }
 
+    if (isStarting && !force) return true;
+    isStarting = true;
+
+    await waitForFontsReady(1200);
+
     targetEl.dataset.scramblePlayed = 'true';
     hasInitialScrambled = true;
+    isStarting = false;
+
     scrambleElementOnce(targetEl, {
       text: textToUse,
       duration: 1350,
@@ -185,7 +203,7 @@ export function initRoleScrambleController(customSelector) {
     observer.observe(document.body, { childList: true, subtree: true });
   }
 
-  const timers = [120, 380, 850, 1500].map((delay) =>
+  const timers = [150, 450, 950, 1600].map((delay) =>
     window.setTimeout(() => {
       if (!hasInitialScrambled) {
         runScramble(false);
@@ -199,6 +217,14 @@ export function initRoleScrambleController(customSelector) {
       runScramble(false);
     }
   });
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      if (!hasInitialScrambled) {
+        runScramble(false);
+      }
+    }).catch(() => {});
+  }
 
   document.addEventListener('click', function (event) {
     const btn = event.target.closest('button, a, [role="button"]');

@@ -1096,11 +1096,19 @@ html.dark #gallery .glass-card-lite::before {
 }
 
 /* =====================================================================
-   11. ENHANCED CURVED LIQUID GLASS HIGHLIGHT (MOBILE & DESKTOP)
+   11. ENHANCED CURVED LIQUID GLASS HIGHLIGHT & FONT CONSISTENCY
    ===================================================================== */
+html,
+body,
+#hero-headline,
+[data-scramble-target] {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-synthesis-weight: none;
+}
+
 .liquid-glass-pill,
 .liquid-glass {
-  overflow: hidden;
+  position: relative;
 }
 
 .liquid-glass-pill::before,
@@ -1112,39 +1120,39 @@ html.dark #gallery .glass-card-lite::before {
   pointer-events: none;
   background:
     radial-gradient(
-      120% 65% at 50% 0%,
-      rgba(255, 255, 255, 0.72) 0%,
-      rgba(255, 255, 255, 0.22) 45%,
-      transparent 78%
+      125% 70% at 50% 0%,
+      rgba(255, 255, 255, 0.78) 0%,
+      rgba(255, 255, 255, 0.25) 46%,
+      transparent 80%
     ),
     radial-gradient(
-      115% 55% at 50% 100%,
-      rgba(15, 23, 42, 0.14) 0%,
-      transparent 72%
+      120% 60% at 50% 100%,
+      rgba(15, 23, 42, 0.16) 0%,
+      transparent 75%
     );
-  opacity: 0.92;
-  z-index: 1;
+  opacity: 0.95;
+  z-index: 0;
 }
 
 html.dark .liquid-glass-pill::before,
 html.dark .liquid-glass::before {
   background:
     radial-gradient(
-      120% 65% at 50% 0%,
-      rgba(255, 255, 255, 0.34) 0%,
-      rgba(96, 165, 250, 0.10) 45%,
-      transparent 78%
+      125% 70% at 50% 0%,
+      rgba(255, 255, 255, 0.36) 0%,
+      rgba(96, 165, 250, 0.12) 46%,
+      transparent 80%
     ),
     radial-gradient(
-      115% 55% at 50% 100%,
-      rgba(0, 0, 0, 0.65) 0%,
-      transparent 75%
+      120% 60% at 50% 100%,
+      rgba(0, 0, 0, 0.72) 0%,
+      transparent 76%
     );
-  opacity: 0.95;
+  opacity: 0.96;
 }
 
 .liquid-glass-pill > *,
 .liquid-glass > * {
   position: relative;
-  z-index: 2;
+  z-index: 1;
 }
