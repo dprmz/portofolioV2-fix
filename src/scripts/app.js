@@ -58,7 +58,7 @@ document.addEventListener('DOMContentLoaded', async function () {
   const certificatesApi = initCertificatesSection(
     bundle.certificates,
     bundle.siteData.certificateUi,
-    certificateModalApi.openCertificateModal
+    activeLang
   );
   const galleryApi = initGallerySection(
     bundle.gallery,
@@ -82,7 +82,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     certificateModalApi.updateUi(bundle.siteData.certificateUi);
     portfolioApi.update(bundle.projects, bundle.siteData.projectUi);
     journeyApi.update(bundle.journey, bundle.siteData.journeyUi);
-    certificatesApi.update(bundle.certificates, bundle.siteData.certificateUi);
+    certificatesApi.update(bundle.certificates, bundle.siteData.certificateUi, activeLang);
     galleryApi.update(bundle.gallery, bundle.siteData.galleryUi);
     contactApi.update(bundle.contact);
 
@@ -110,7 +110,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 
   async function refreshCertificatesLive() {
     const refreshedCerts = await loadCertificatesLive(activeLang);
-    certificatesApi.update(refreshedCerts, bundle.siteData.certificateUi);
+    certificatesApi.update(refreshedCerts, bundle.siteData.certificateUi, activeLang);
     if (spotlightApi && typeof spotlightApi.refreshCards === 'function') {
       spotlightApi.refreshCards();
     }

@@ -1,10 +1,6 @@
 import { buildCertificateMedia } from './modals.js';
 
-/**
- * Render dynamic regions & static section copy from active `SITE_DATA[lang]`.
- */
 export function hydrateSiteContent(data) {
-  // Brand
   const brandSymbol = document.getElementById('brand-symbol');
   const brandName = document.getElementById('brand-name');
   const brandTag = document.getElementById('brand-tag');
@@ -12,7 +8,6 @@ export function hydrateSiteContent(data) {
   if (brandName) brandName.textContent = data.brand.name;
   if (brandTag) brandTag.textContent = data.brand.tag;
 
-  // Desktop & Mobile Navigation
   const desktopNav = document.getElementById('desktop-nav');
   const mobileNav = document.getElementById('mobile-nav-links');
 
@@ -42,7 +37,6 @@ export function hydrateSiteContent(data) {
     });
   }
 
-  // Hero Content
   const badge = document.getElementById('hero-badge');
   const headline = document.getElementById('hero-headline');
   const bio = document.getElementById('hero-bio');
@@ -73,7 +67,6 @@ export function hydrateSiteContent(data) {
     }
   }
 
-  // Hero Editorial Metrics (Calm Lateral Drift, 150ms Stagger)
   const metricsEl = document.getElementById('hero-metrics');
   if (metricsEl) {
     metricsEl.innerHTML = '';
@@ -100,7 +93,6 @@ export function hydrateSiteContent(data) {
     });
   }
 
-  // Section Headings & Subtitles
   if (data.sections) {
     const projectsHeading = document.getElementById('projects-heading');
     const journeyHeading = document.getElementById('journey-heading');
@@ -127,14 +119,10 @@ export function hydrateSiteContent(data) {
     if (contactHeading) contactHeading.textContent = data.sections.contactTitle;
   }
 
-  // Footer
   const footerCopy = document.getElementById('footer-copy');
   if (footerCopy) footerCopy.textContent = data.footer.copyright;
 }
 
-/**
- * 02. Projects: Clean Airy 2x2 Card Grid (.glass-card-lite) + Circular Liquid Glass Category Filter
- */
 export function initPortfolioSection(initialProjects, initialUi, onSelectProject) {
   const grid = document.getElementById('projects-grid');
   const filterWrap = document.getElementById('projects-filter-wrap');
@@ -437,9 +425,6 @@ export function initPortfolioSection(initialProjects, initialUi, onSelectProject
   };
 }
 
-/**
- * 03. Journey Timeline & Core Capabilities Renderer (.glass-card-lite)
- */
 export function initJourneySection(initialJourney, initialUi) {
   const timelineEl = document.getElementById('journey-timeline');
   const capEl = document.getElementById('journey-capabilities');
@@ -707,9 +692,6 @@ export function initJourneySection(initialJourney, initialUi) {
   };
 }
 
-/**
- * 05. Gallery Grid Controller (.glass-card-lite)
- */
 export function initGallerySection(initialItems, initialUi, onSelectFrame) {
   const grid = document.getElementById('gallery-grid');
   if (!grid) return { update: function () {} };
@@ -806,9 +788,6 @@ export function initGallerySection(initialItems, initialUi, onSelectFrame) {
   return { update: render };
 }
 
-/**
- * 06. Contact Section & One-Click Copy Email Toast (.glass-card-lite + .liquid-glass-pill)
- */
 export function initContactSection(initialContact) {
   const calloutEl = document.getElementById('contact-callout');
   const emailDisplayEl = document.getElementById('contact-email-display');
@@ -900,9 +879,7 @@ export function initContactSection(initialContact) {
     input.select();
     try {
       document.execCommand('copy');
-    } catch (e) {
-      /* Ignore copy errors */
-    }
+    } catch (e) {}
     document.body.removeChild(input);
   }
 
@@ -927,17 +904,62 @@ export function initContactSection(initialContact) {
   return { update: render };
 }
 
-/**
- * 04. Certificates: Simple Clean Card (Image + Description + Google Drive Link)
- */
-export function initCertificatesSection(initialCertificates) {
+const CERT_TEXT_MAP = {
+  'sertifikat magang kemhan': {
+    en: 'Ministry of Defense Internship Certificate',
+    id: 'Sertifikat MAGANG KEMHAN',
+  },
+  'sertifikat database administrator': {
+    en: 'Database Administrator Certificate',
+    id: 'Sertifikat Database Administrator',
+  },
+  'sertifikat administrator basis data': {
+    en: 'Database Administrator Certificate',
+    id: 'Sertifikat Administrator Basis Data',
+  },
+  'sertifikat junior web programmer': {
+    en: 'Junior Web Programmer Certificate',
+    id: 'Sertifikat Junior Web Programmer',
+  },
+  'sertifikat tenaga operator komputer': {
+    en: 'Computer Operator Certificate',
+    id: 'Sertifikat Tenaga Operator Komputer',
+  },
+  'sertifikat toeic': {
+    en: 'TOEIC English Proficiency Certificate',
+    id: 'Sertifikat TOEIC',
+  },
+};
+
+function resolveDriveCertificateDescription(cert, lang) {
+  const rawText = (cert.description || cert.title || '').trim();
+  if (!rawText) return '';
+  const normalized = rawText.toLowerCase();
+  const mapped = CERT_TEXT_MAP[normalized];
+  if (mapped) {
+    return lang === 'id' ? mapped.id : mapped.en;
+  }
+  return rawText;
+}
+
+export function initCertificatesSection(initialCertificates, initialUi, initialLang) {
   const grid = document.getElementById('certificates-grid');
   if (!grid) return { update: function () {} };
 
-  function render(certificates) {
+  let currentCertificates = initialCertificates || [];
+  let currentLang = initialLang || document.documentElement.lang || 'en';
+
+  function render(certificates, _ui, nextLang) {
+    if (Array.isArray(certificates)) {
+      currentCertificates = certificates;
+    }
+    if (nextLang === 'en' || nextLang === 'id') {
+      currentLang = nextLang;
+    }
+
     grid.innerHTML = '';
 
-    (certificates || []).forEach(function (cert, idx) {
+    (currentCertificates || []).forEach(function (cert, idx) {
       const revealWrap = document.createElement('div');
       revealWrap.className = 'certificate-reveal flex';
       revealWrap.style.transitionDelay = idx * 150 + 'ms';
@@ -966,7 +988,9 @@ export function initCertificatesSection(initialCertificates) {
       const desc = document.createElement('p');
       desc.className = 'text-sm leading-relaxed';
       desc.style.color = 'var(--text-secondary)';
-      desc.textContent = cert.description || cert.title || '';
+      desc.textContent = cert.driveUrl
+        ? resolveDriveCertificateDescription(cert, currentLang)
+        : cert.description || cert.title || '';
 
       topBlock.appendChild(mediaBox);
       topBlock.appendChild(desc);
@@ -995,6 +1019,10 @@ export function initCertificatesSection(initialCertificates) {
     });
   }
 
-  render(initialCertificates);
-  return { update: render };
+  render(currentCertificates, initialUi, currentLang);
+  return {
+    update: function (nextCertificates, nextUi, nextLang) {
+      render(nextCertificates, nextUi, nextLang);
+    },
+  };
 }
