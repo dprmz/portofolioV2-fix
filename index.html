@@ -16,7 +16,6 @@
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
 
-    <!-- Google Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -24,20 +23,17 @@
       rel="stylesheet"
     />
 
-    <!-- Tailwind CSS via CDN & Early Boot Config -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="/src/scripts/boot.js"></script>
     <link rel="stylesheet" href="/src/styles/main.css" />
   </head>
   <body class="selection:bg-blue-600/15 selection:text-blue-700 dark:selection:bg-blue-400/20 dark:selection:text-blue-300">
-    <!-- Subtle Ambient Mesh Gradients & Architectural Grid for Glass Refraction -->
     <div class="ambient-canvas" aria-hidden="true">
       <div class="ambient-orb ambient-orb-1"></div>
       <div class="ambient-orb ambient-orb-2"></div>
       <div class="ambient-orb ambient-orb-3"></div>
     </div>
 
-    <!-- Mobile Navigation Full-Screen Backdrop Blur & Dim Overlay -->
     <div
       id="mobile-menu-backdrop"
       data-open="false"
@@ -45,7 +41,6 @@
       class="md:hidden mobile-backdrop fixed inset-0 z-40"
     ></div>
 
-    <!-- 02. Projects Category Filter Full-Screen Backdrop Blur & Dim Overlay -->
     <div
       id="projects-filter-backdrop"
       data-open="false"
@@ -53,12 +48,8 @@
       class="projects-filter-backdrop fixed inset-0 z-30 bg-slate-950/35 dark:bg-black/55 backdrop-blur-md transition-opacity duration-300"
     ></div>
 
-    <!-- ===================================================================
-         FLOATING LIQUID GLASS NAVBAR
-         =================================================================== -->
     <header class="fixed inset-x-0 top-3 sm:top-4 z-40 px-4 sm:px-6 lg:px-8 pointer-events-none">
       <div class="hero-stagger max-w-7xl mx-auto flex items-center justify-between gap-2 md:gap-4 lg:gap-8" style="transition-delay: 0ms;">
-        <!-- Left Zone: Brand Mark -->
         <a
           href="#top"
           id="nav-brand-link"
@@ -73,14 +64,12 @@
           >.STUDIO</span>
         </a>
 
-        <!-- Center Zone (Tablet/Desktop md+): Floating Pill Navigation -->
         <nav
           id="desktop-nav"
           aria-label="Primary navigation"
           class="lang-transition-surface pointer-events-auto hidden md:flex items-center gap-0.5 lg:gap-1 p-1.5 liquid-glass-pill"
         ></nav>
 
-        <!-- Right Zone: Language Switcher + Theme Toggle + Mobile Hamburger -->
         <div class="pointer-events-auto flex items-center gap-2 shrink-0">
           <button
             type="button"
@@ -195,7 +184,6 @@
         </div>
       </div>
 
-      <!-- Mobile Dropdown Drawer -->
       <div
         id="mobile-nav-drawer"
         data-open="false"
@@ -206,11 +194,7 @@
       </div>
     </header>
 
-    <!-- ===================================================================
-         MAIN CONTENT
-         =================================================================== -->
     <main id="top" class="relative lang-transition-surface">
-      <!-- 01. HERO SECTION -->
       <section
         id="portfolio"
         data-anchor-section="portfolio"
@@ -231,18 +215,13 @@
               id="hero-headline"
               class="hero-stagger text-balance font-extrabold tracking-[-0.03em] leading-[1.06] mb-5"
               style="font-size: clamp(2.1rem, 3.8vw, 3.85rem); color: var(--text-primary); transition-delay: 240ms;"
-            >
-              Interfaces for the in-between.
-            </h1>
+            ></h1>
 
             <p
               id="hero-bio"
               class="hero-stagger text-[14.5px] lg:text-base leading-[1.68] max-w-[46ch] mb-7 lg:mb-8"
               style="color: var(--text-secondary); transition-delay: 380ms;"
-            >
-              Adi Prima Raharja builds calm, high-signal digital experiences across modern web
-              engineering, functional systems, and tactile product interfaces.
-            </p>
+            ></p>
 
             <div class="hero-stagger cta-refraction-wrap relative inline-flex items-center" style="transition-delay: 520ms;">
               <span class="cta-refraction-halo" aria-hidden="true"></span>
@@ -310,7 +289,6 @@
         </div>
       </section>
 
-      <!-- 02. PROJECTS -->
       <section
         id="projects"
         data-anchor-section="projects"
@@ -383,7 +361,6 @@
         ></div>
       </section>
 
-      <!-- 03. JOURNEY -->
       <section
         id="journey"
         data-anchor-section="journey"
@@ -412,7 +389,6 @@
         </div>
       </section>
 
-      <!-- 04. CERTIFICATES -->
       <section
         id="certificates"
         data-anchor-section="certificates"
@@ -439,7 +415,6 @@
         <div id="certificates-grid" data-stagger-reveal="true" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
       </section>
 
-      <!-- 05. GALLERY -->
       <section
         id="gallery"
         data-anchor-section="gallery"
@@ -466,7 +441,6 @@
         <div id="gallery-grid" data-stagger-reveal="true" class="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5"></div>
       </section>
 
-      <!-- 06. CONTACT -->
       <section
         id="contact"
         data-anchor-section="contact"
@@ -595,9 +569,6 @@
       </section>
     </main>
 
-    <!-- ===================================================================
-         MINIMALIST EDITORIAL FOOTER
-         =================================================================== -->
     <footer class="relative z-10 border-t lang-transition-surface" style="border-color: var(--border-hairline);">
       <div
         class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs"
@@ -631,7 +602,6 @@
       </div>
     </footer>
 
-    <!-- Floating Scroll-to-Top Button -->
     <div
       id="scroll-top-wrap"
       class="fixed bottom-6 right-6 z-40 transition-all duration-300 ease-out opacity-0 scale-90 pointer-events-none"
@@ -659,10 +629,8 @@
       </button>
     </div>
 
-    <!-- Modals Mount Point -->
     <div id="app-modals-root"></div>
 
-    <!-- Application Entrypoint -->
     <script type="module" src="/src/scripts/app.js"></script>
   </body>
 </html>
