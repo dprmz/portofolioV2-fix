@@ -33,6 +33,7 @@ import {
   initContactSection,
 } from '/src/scripts/sections.js';
 import { initAdminAuth } from '/src/scripts/adminAuth.js';
+import { initRoleScrambleController } from '/src/scripts/textScramble.js';
 
 document.addEventListener('DOMContentLoaded', async function () {
   mountAppModals();
@@ -41,6 +42,7 @@ document.addEventListener('DOMContentLoaded', async function () {
   let bundle = await loadAllPortfolioData(activeLang);
 
   hydrateSiteContent(bundle.siteData);
+  initRoleScrambleController();
 
   initThemeController();
   initMobileMenu();
