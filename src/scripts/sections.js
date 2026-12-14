@@ -692,15 +692,108 @@ export function initJourneySection(initialJourney, initialUi) {
   };
 }
 
-export function initGallerySection(initialItems, initialUi, onSelectFrame) {
+const GALLERY_TEXT_MAP = {
+  'dokumentasi wisuda': {
+    en: 'Graduation Documentation',
+    id: 'Dokumentasi Wisuda',
+  },
+  'graduation documentation': {
+    en: 'Graduation Documentation',
+    id: 'Dokumentasi Wisuda',
+  },
+  'studi prisma refraksi': {
+    en: 'Refraction Prism Study',
+    id: 'Studi Prisma Refraksi',
+  },
+  'refraction prism study': {
+    en: 'Refraction Prism Study',
+    id: 'Studi Prisma Refraksi',
+  },
+  'aspal fajar — lari pagi': {
+    en: 'Dawn Asphalt — Morning Run',
+    id: 'Aspal Fajar — Lari Pagi',
+  },
+  'dawn asphalt — morning run': {
+    en: 'Dawn Asphalt — Morning Run',
+    id: 'Aspal Fajar — Lari Pagi',
+  },
+  'meja rekayasa harian': {
+    en: 'Daily Engineering Desk',
+    id: 'Meja Rekayasa Harian',
+  },
+  'daily engineering desk': {
+    en: 'Daily Engineering Desk',
+    id: 'Meja Rekayasa Harian',
+  },
+  'simetri peron saat senja': {
+    en: 'Platform Symmetry at Dusk',
+    id: 'Simetri Peron Saat Senja',
+  },
+  'platform symmetry at dusk': {
+    en: 'Platform Symmetry at Dusk',
+    id: 'Simetri Peron Saat Senja',
+  },
+  'edge node & switch ringkas': {
+    en: 'Compact Edge Node & Switch',
+    id: 'Edge Node & Switch Ringkas',
+  },
+  'compact edge node & switch': {
+    en: 'Compact Edge Node & Switch',
+    id: 'Edge Node & Switch Ringkas',
+  },
+  'buku sketsa grid 6-kolom': {
+    en: '6-Column Grid Sketchbook',
+    id: 'Buku Sketsa Grid 6-Kolom',
+  },
+  '6-column grid sketchbook': {
+    en: '6-Column Grid Sketchbook',
+    id: 'Buku Sketsa Grid 6-Kolom',
+  },
+};
+
+function resolveGalleryText(rawText, lang) {
+  const cleaned = String(rawText || '').trim();
+  if (!cleaned) return '';
+  const mapped = GALLERY_TEXT_MAP[cleaned.toLowerCase()];
+  if (mapped) {
+    return lang === 'id' ? mapped.id : mapped.en;
+  }
+  return cleaned;
+}
+
+export function initGallerySection(initialItems, initialUi, onSelectFrame, initialLang) {
   const grid = document.getElementById('gallery-grid');
   if (!grid) return { update: function () {} };
 
-  function render(galleryItems, galleryUi) {
-    const ui = galleryUi || { frameAriaPrefix: 'View gallery frame: ' };
+  let currentItems = initialItems || [];
+  let currentUi = initialUi || { frameAriaPrefix: 'View gallery frame: ' };
+  let currentLang = initialLang || document.documentElement.lang || 'en';
+
+  function render(galleryItems, galleryUi, nextLang) {
+    if (Array.isArray(galleryItems)) {
+      currentItems = galleryItems;
+    }
+    if (galleryUi) {
+      currentUi = galleryUi;
+    }
+    if (nextLang === 'en' || nextLang === 'id') {
+      currentLang = nextLang;
+    }
+
+    const ui = currentUi || { frameAriaPrefix: 'View gallery frame: ' };
     grid.innerHTML = '';
 
-    (galleryItems || []).forEach(function (item, idx) {
+    (currentItems || []).forEach(function (item, idx) {
+      const displayTitle = resolveGalleryText(item.title, currentLang);
+      const displayCategory = resolveGalleryText(item.category, currentLang);
+      const displayCaption = resolveGalleryText(item.caption, currentLang);
+      const localizedItem = {
+        ...item,
+        title: displayTitle,
+        category: displayCategory,
+        caption: displayCaption,
+      };
+
       const revealWrap = document.createElement('div');
       revealWrap.className = 'gallery-reveal';
       revealWrap.style.transitionDelay = idx * 150 + 'ms';
@@ -710,7 +803,7 @@ export function initGallerySection(initialItems, initialUi, onSelectFrame) {
         'group glass-card-lite glass-card-lite-interactive p-2.5 sm:p-3 cursor-pointer h-full';
       card.tabIndex = 0;
       card.setAttribute('role', 'button');
-      card.setAttribute('aria-label', (ui.frameAriaPrefix || 'View gallery frame: ') + item.title);
+      card.setAttribute('aria-label', (ui.frameAriaPrefix || 'View gallery frame: ') + displayTitle);
 
       const mediaBox = document.createElement('div');
       mediaBox.className = 'relative w-full aspect-[4/3] rounded-[0.875rem] overflow-hidden';
@@ -720,14 +813,14 @@ export function initGallerySection(initialItems, initialUi, onSelectFrame) {
       fallback.className =
         'hidden absolute inset-0 flex flex-col items-center justify-center p-4 text-center';
       fallback.style.color = 'var(--text-muted)';
-      fallback.textContent = item.title;
+      fallback.textContent = displayTitle;
 
       const resolvedSrc = item.imageUrl || item.image_url || item.src || '';
 
       if (resolvedSrc) {
         const img = document.createElement('img');
         img.src = resolvedSrc;
-        img.alt = item.title + (item.category ? ' — ' + item.category : '');
+        img.alt = displayTitle + (displayCategory ? ' — ' + displayCategory : '');
         img.loading = 'lazy';
         img.decoding = 'async';
         img.setAttribute('referrerpolicy', 'no-referrer');
@@ -754,15 +847,15 @@ export function initGallerySection(initialItems, initialUi, onSelectFrame) {
       const title = document.createElement('span');
       title.className = 'text-xs sm:text-[13px] font-semibold truncate';
       title.style.color = 'var(--text-primary)';
-      title.textContent = item.title;
+      title.textContent = displayTitle;
 
       captionBar.appendChild(title);
 
-      if (item.category) {
+      if (displayCategory) {
         const cat = document.createElement('span');
         cat.className = 'text-[11px] shrink-0 hidden sm:inline';
         cat.style.color = 'var(--text-muted)';
-        cat.textContent = item.category;
+        cat.textContent = displayCategory;
         captionBar.appendChild(cat);
       }
 
@@ -770,12 +863,12 @@ export function initGallerySection(initialItems, initialUi, onSelectFrame) {
       card.appendChild(captionBar);
 
       card.addEventListener('click', function () {
-        onSelectFrame(item, card);
+        onSelectFrame(localizedItem, card);
       });
       card.addEventListener('keydown', function (event) {
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
-          onSelectFrame(item, card);
+          onSelectFrame(localizedItem, card);
         }
       });
 
@@ -784,8 +877,12 @@ export function initGallerySection(initialItems, initialUi, onSelectFrame) {
     });
   }
 
-  render(initialItems, initialUi);
-  return { update: render };
+  render(currentItems, currentUi, currentLang);
+  return {
+    update: function (nextItems, nextUi, nextLang) {
+      render(nextItems, nextUi, nextLang);
+    },
+  };
 }
 
 export function initContactSection(initialContact) {

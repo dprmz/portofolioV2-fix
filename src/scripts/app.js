@@ -63,7 +63,8 @@ document.addEventListener('DOMContentLoaded', async function () {
   const galleryApi = initGallerySection(
     bundle.gallery,
     bundle.siteData.galleryUi,
-    readerModalApi.openGalleryLightbox
+    readerModalApi.openGalleryLightbox,
+    activeLang
   );
   const contactApi = initContactSection(bundle.contact);
 
@@ -83,7 +84,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     portfolioApi.update(bundle.projects, bundle.siteData.projectUi);
     journeyApi.update(bundle.journey, bundle.siteData.journeyUi);
     certificatesApi.update(bundle.certificates, bundle.siteData.certificateUi, activeLang);
-    galleryApi.update(bundle.gallery, bundle.siteData.galleryUi);
+    galleryApi.update(bundle.gallery, bundle.siteData.galleryUi, activeLang);
     contactApi.update(bundle.contact);
 
     scrollSpyApi.refresh();
@@ -118,7 +119,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 
   async function refreshGalleryLive() {
     const refreshedGallery = await loadGalleryLive(activeLang);
-    galleryApi.update(refreshedGallery, bundle.siteData.galleryUi);
+    galleryApi.update(refreshedGallery, bundle.siteData.galleryUi, activeLang);
     if (spotlightApi && typeof spotlightApi.refreshCards === 'function') {
       spotlightApi.refreshCards();
     }
