@@ -55,10 +55,21 @@ document.addEventListener('DOMContentLoaded', async function () {
   let activeLang = currentLanguage;
   let bundle = await loadAllPortfolioData(activeLang);
 
+  const headlineEl = document.getElementById('hero-headline');
+  const prevHeadline = (headlineEl?.dataset.scrambleTarget || headlineEl?.textContent || '').trim();
+
   hydrateSiteContent(bundle.siteData);
   syncNavPillNow({ animateStretch: false });
 
-  if (scrambleApi && typeof scrambleApi.trigger === 'function') {
+  const nextHeadline = (bundle.siteData?.hero?.headline || '').trim();
+  if (
+    headlineEl &&
+    !headlineEl.dataset.scramblePlayed &&
+    nextHeadline &&
+    nextHeadline !== prevHeadline &&
+    scrambleApi &&
+    typeof scrambleApi.trigger === 'function'
+  ) {
     scrambleApi.trigger();
   }
 
@@ -109,6 +120,12 @@ document.addEventListener('DOMContentLoaded', async function () {
     bundle = await loadAllPortfolioData(nextLang);
 
     hydrateSiteContent(bundle.siteData);
+
+    if (scrambleApi && typeof scrambleApi.trigger === 'function') {
+      window.requestAnimationFrame(function () {
+        scrambleApi.trigger();
+      });
+    }
 
     projectModalApi.updateUi(bundle.siteData.projectUi);
     certificateModalApi.updateUi(bundle.siteData.certificateUi);
