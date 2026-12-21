@@ -1,5 +1,7 @@
 const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/#*';
 const DEFAULT_ROLE_TEXT = 'FULL STACK DEVELOPER & WEB DEVELOPER';
+const FONT_STACK =
+  "'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
 
 function waitForFontsReady(timeoutMs = 1200) {
   if (!document.fonts || !document.fonts.ready) {
@@ -36,12 +38,21 @@ export function scrambleElementOnce(el, options = {}) {
   }
 
   const rect = el.getBoundingClientRect();
+  const computed = window.getComputedStyle(el);
   const prevMinWidth = el.style.minWidth;
   const prevMinHeight = el.style.minHeight;
   const prevFontFamily = el.style.fontFamily;
+  const prevFontWeight = el.style.fontWeight;
+  const prevFontKerning = el.style.fontKerning;
+  const prevFontVariantNumeric = el.style.fontVariantNumeric;
 
-  el.style.fontFamily =
-    "'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+  const lockedFontFamily = computed.fontFamily || FONT_STACK;
+  const lockedFontWeight = computed.fontWeight || '800';
+
+  el.style.fontFamily = lockedFontFamily;
+  el.style.fontWeight = lockedFontWeight;
+  el.style.fontKerning = 'none';
+  el.style.fontVariantNumeric = 'tabular-nums';
 
   if (rect.width > 0) {
     el.style.minWidth = `${Math.ceil(rect.width)}px`;
@@ -62,6 +73,15 @@ export function scrambleElementOnce(el, options = {}) {
 
   function easeOutCubic(t) {
     return 1 - Math.pow(1 - t, 3);
+  }
+
+  function restoreStyles() {
+    el.style.minWidth = prevMinWidth;
+    el.style.minHeight = prevMinHeight;
+    el.style.fontFamily = prevFontFamily;
+    el.style.fontWeight = prevFontWeight;
+    el.style.fontKerning = prevFontKerning;
+    el.style.fontVariantNumeric = prevFontVariantNumeric;
   }
 
   function step(now) {
@@ -97,10 +117,7 @@ export function scrambleElementOnce(el, options = {}) {
     } else {
       el._scrambleRafId = null;
       el.textContent = rawText;
-
-      el.style.minWidth = prevMinWidth;
-      el.style.minHeight = prevMinHeight;
-      el.style.fontFamily = prevFontFamily;
+      restoreStyles();
     }
   }
 
