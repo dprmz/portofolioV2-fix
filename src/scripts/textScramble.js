@@ -158,7 +158,7 @@ export function initRoleScrambleController(customSelector) {
   let hasInitialScrambled = false;
   let isStarting = false;
 
-  async function runScramble(force = false) {
+  function runScramble(force = false) {
     const targetEl = findTargetElement();
     if (!targetEl) return false;
 
@@ -174,8 +174,6 @@ export function initRoleScrambleController(customSelector) {
 
     if (isStarting && !force) return true;
     isStarting = true;
-
-    await waitForFontsReady(1200);
 
     targetEl.dataset.scramblePlayed = 'true';
     hasInitialScrambled = true;
@@ -218,13 +216,11 @@ export function initRoleScrambleController(customSelector) {
     }
   });
 
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(() => {
-      if (!hasInitialScrambled) {
-        runScramble(false);
-      }
-    }).catch(() => {});
-  }
+  waitForFontsReady(1200).then(() => {
+    if (!hasInitialScrambled) {
+      runScramble(false);
+    }
+  });
 
   document.addEventListener('click', function (event) {
     const btn = event.target.closest('button, a, [role="button"]');

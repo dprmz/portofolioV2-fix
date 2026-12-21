@@ -35,17 +35,32 @@ import {
 import { initAdminAuth } from '/src/scripts/adminAuth.js';
 import { initRoleScrambleController } from '/src/scripts/textScramble.js';
 
+function syncNavPillNow(options = {}) {
+  if (typeof window.__memarsxSyncNavPill === 'function') {
+    window.__memarsxSyncNavPill({
+      animateStretch: Boolean(options.animateStretch),
+    });
+  }
+}
+
 document.addEventListener('DOMContentLoaded', async function () {
   mountAppModals();
+
+  initThemeController();
+  initMobileMenu();
+
+  const scrambleApi = initRoleScrambleController();
+  syncNavPillNow({ animateStretch: false });
 
   let activeLang = currentLanguage;
   let bundle = await loadAllPortfolioData(activeLang);
 
   hydrateSiteContent(bundle.siteData);
-  initRoleScrambleController();
+  syncNavPillNow({ animateStretch: false });
 
-  initThemeController();
-  initMobileMenu();
+  if (scrambleApi && typeof scrambleApi.trigger === 'function') {
+    scrambleApi.trigger();
+  }
 
   const projectModalApi = initProjectModal(bundle.siteData.projectUi);
   const certificateModalApi = initCertificateModal(bundle.siteData.certificateUi);
@@ -76,6 +91,16 @@ document.addEventListener('DOMContentLoaded', async function () {
 
   const spotlightApi = initCardOpticalSpotlight();
   const scrollSpyApi = initScrollSpy();
+  syncNavPillNow({ animateStretch: false });
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready
+      .then(function () {
+        syncNavPillNow({ animateStretch: false });
+      })
+      .catch(function () {});
+  }
+
   initRevealAnimations();
   initAdminAuth();
 
@@ -94,6 +119,8 @@ document.addEventListener('DOMContentLoaded', async function () {
     contactApi.update(bundle.contact);
 
     scrollSpyApi.refresh();
+    syncNavPillNow({ animateStretch: false });
+
     if (spotlightApi && typeof spotlightApi.refreshCards === 'function') {
       spotlightApi.refreshCards();
     }
@@ -105,6 +132,7 @@ document.addEventListener('DOMContentLoaded', async function () {
       applyLiveHeroFromSupabase(activeLang),
     ]);
     portfolioApi.update(refreshedProjects, bundle.siteData.projectUi);
+    syncNavPillNow({ animateStretch: false });
     if (spotlightApi && typeof spotlightApi.refreshCards === 'function') {
       spotlightApi.refreshCards();
     }
@@ -161,6 +189,7 @@ document.addEventListener('DOMContentLoaded', async function () {
       { event: '*', schema: 'public', table: 'site_settings' },
       async function () {
         await applyLiveHeroFromSupabase(activeLang);
+        syncNavPillNow({ animateStretch: false });
       }
     )
     .subscribe();
