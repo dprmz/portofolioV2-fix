@@ -72,6 +72,7 @@ export function initScrollSpy() {
 
   let ticking = false;
   let currentActiveId = '';
+  let lockUntil = 0;
 
   function applyActiveLinks(activeId) {
     if (!activeId) return;
@@ -86,8 +87,21 @@ export function initScrollSpy() {
     applyActiveLinks(activeId);
   }
 
+  // Kunci scroll-spy sebentar saat klik navbar agar pill langsung meluncur ke tujuan
+  const desktopNav = document.getElementById('desktop-nav');
+  if (desktopNav) {
+    desktopNav.addEventListener('click', function (e) {
+      const link = e.target.closest('.nav-link-item');
+      if (!link || !link.dataset.sectionId) return;
+      lockUntil = Date.now() + 800;
+      setActiveLink(link.dataset.sectionId);
+    });
+  }
+
   function updateScrollSpy() {
     ticking = false;
+    if (Date.now() < lockUntil) return;
+
     const scrollPos = window.scrollY + window.innerHeight * 0.35;
     const docBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 16;
 
@@ -122,6 +136,7 @@ export function initScrollSpy() {
 
   return {
     refresh: function () {
+      lockUntil = 0;
       applyActiveLinks(currentActiveId);
       updateScrollSpy();
     },
